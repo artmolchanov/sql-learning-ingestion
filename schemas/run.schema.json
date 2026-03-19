@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/run.schema.json",
+  "title": "IngestionRun",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "domain_id",
+    "source_pack_id",
+    "model_config",
+    "started_at",
+    "ended_at",
+    "input_manifest",
+    "output_manifest",
+    "status"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^run_[a-zA-Z0-9_]+$"
+    },
+    "domain_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "source_pack_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "model_config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "main_model"
+      ],
+      "properties": {
+        "main_model": {
+          "type": "string"
+        },
+        "critic_model": {
+          "type": "string"
+        },
+        "temperature": {
+          "type": "number"
+        }
+      }
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "input_manifest": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "output_manifest": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "running",
+        "completed",
+        "failed"
+      ]
+    },
+    "parent_run_id": {
+      "type": "string"
+    },
+    "clarification_round_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary_metrics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string",
+          "boolean"
+        ]
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/export.schema.json",
+  "title": "ExportArtifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "export_id",
+    "domain_id",
+    "graph_file",
+    "asset_file",
+    "profiles_file",
+    "issues_file",
+    "trace_file",
+    "summary"
+  ],
+  "properties": {
+    "export_id": {
+      "type": "string",
+      "pattern": "^export_[a-zA-Z0-9_]+$"
+    },
+    "domain_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "graph_file": {
+      "type": "string"
+    },
+    "asset_file": {
+      "type": "string"
+    },
+    "profiles_file": {
+      "type": "string"
+    },
+    "issues_file": {
+      "type": "string"
+    },
+    "trace_file": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skill_count",
+        "edge_count",
+        "core_skill_asset_coverage",
+        "open_blocking_issues"
+      ],
+      "properties": {
+        "skill_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "edge_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "core_skill_asset_coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "open_blocking_issues": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/clarification.schema.json",
+  "title": "ClarificationArtifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "questions"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^run_[a-zA-Z0-9_]+$"
+    },
+    "questions": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/ClarificationQuestion"
+      }
+    }
+  },
+  "$defs": {
+    "ClarificationQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question_id",
+        "issue_id",
+        "question_text",
+        "question_type",
+        "why_needed",
+        "blocking_level"
+      ],
+      "properties": {
+        "question_id": {
+          "type": "string",
+          "pattern": "^cq_[a-z0-9_]+$"
+        },
+        "issue_id": {
+          "type": "string",
+          "pattern": "^crit_[a-z0-9_]+$"
+        },
+        "question_text": {
+          "type": "string"
+        },
+        "question_type": {
+          "type": "string",
+          "enum": [
+            "missing_concept",
+            "missing_prereq",
+            "missing_example",
+            "depth_choice",
+            "misconception_check",
+            "conflict_resolution"
+          ]
+        },
+        "why_needed": {
+          "type": "string"
+        },
+        "blocking_level": {
+          "type": "string",
+          "enum": [
+            "blocking",
+            "important",
+            "nice_to_have"
+          ]
+        },
+        "suggested_answers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "target_object_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "oracle_answer": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

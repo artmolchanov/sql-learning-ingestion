@@ -1,0 +1,11 @@
+{
+  "domain_id": "sql_single_table_v0",
+  "version": "0.1.0",
+  "final_goal": "Write basic SQL queries for simple analytical tasks on a single table",
+  "skill_nodes": [],
+  "prerequisite_edges": [],
+  "learning_objectives": [],
+  "misconceptions": [],
+  "mastery_evidence": [],
+  "confidence_marks": []
+}

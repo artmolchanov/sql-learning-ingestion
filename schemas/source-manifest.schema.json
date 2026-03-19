@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/source-manifest.schema.json",
+  "title": "SourceManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_pack_id",
+    "domain_id",
+    "sources"
+  ],
+  "properties": {
+    "source_pack_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "domain_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "path",
+          "file_type",
+          "role"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file_type": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "pdf_text",
+              "notes",
+              "exercises",
+              "glossary",
+              "schema",
+              "yaml"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "expert_notes",
+              "lesson_outline",
+              "lesson_slides",
+              "exercise_sheet",
+              "glossary",
+              "schema_note",
+              "ablation_plan",
+              "oracle_hidden"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          },
+          "expected_quality": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

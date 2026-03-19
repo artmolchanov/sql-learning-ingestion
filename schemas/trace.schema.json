@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/trace.schema.json",
+  "title": "TraceArtifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "stages"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^run_[a-zA-Z0-9_]+$"
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/StageTrace"
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "StageTrace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "started_at",
+        "ended_at",
+        "inputs",
+        "outputs"
+      ],
+      "properties": {
+        "stage": {
+          "type": "string",
+          "enum": [
+            "ingest",
+            "extraction",
+            "graph_build",
+            "critique",
+            "repair",
+            "clarification",
+            "update",
+            "export",
+            "eval"
+          ]
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ended_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string",
+              "boolean"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/graph.schema.json",
+  "title": "GraphArtifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain_id",
+    "version",
+    "final_goal",
+    "skill_nodes",
+    "prerequisite_edges",
+    "learning_objectives",
+    "misconceptions",
+    "mastery_evidence",
+    "confidence_marks"
+  ],
+  "properties": {
+    "domain_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "version": {
+      "type": "string"
+    },
+    "final_goal": {
+      "type": "string"
+    },
+    "skill_nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SkillNode"
+      }
+    },
+    "prerequisite_edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PrerequisiteEdge"
+      }
+    },
+    "learning_objectives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LearningObjective"
+      }
+    },
+    "misconceptions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Misconception"
+      }
+    },
+    "mastery_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MasteryEvidence"
+      }
+    },
+    "confidence_marks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/GraphConfidence"
+      }
+    }
+  },
+  "$defs": {
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "SkillNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skill_id",
+        "name",
+        "description",
+        "category",
+        "depth_level",
+        "status",
+        "confidence"
+      ],
+      "properties": {
+        "skill_id": {
+          "type": "string",
+          "pattern": "^sql_[a-z0-9_]+$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "concept",
+            "procedure",
+            "composition"
+          ]
+        },
+        "depth_level": {
+          "type": "string",
+          "enum": [
+            "intro",
+            "working",
+            "reinforcement"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "reviewed",
+            "locked"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "objective_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "asset_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "misconception_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "PrerequisiteEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "edge_id",
+        "from_skill_id",
+        "to_skill_id",
+        "relation_type",
+        "rationale",
+        "confidence"
+      ],
+      "properties": {
+        "edge_id": {
+          "type": "string",
+          "pattern": "^edge_[a-z0-9_]+$"
+        },
+        "from_skill_id": {
+          "type": "string",
+          "pattern": "^sql_[a-z0-9_]+$"
+        },
+        "to_skill_id": {
+          "type": "string",
+          "pattern": "^sql_[a-z0-9_]+$"
+        },
+        "relation_type": {
+          "type": "string",
+          "enum": [
+            "hard_prereq",
+            "soft_prereq",
+            "recommended_before"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "review_status": {
+          "type": "string"
+        }
+      }
+    },
+    "LearningObjective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objective_id",
+        "skill_id",
+        "statement",
+        "cognitive_level",
+        "evidence_ids"
+      ],
+      "properties": {
+        "objective_id": {
+          "type": "string",
+          "pattern": "^obj_[a-z0-9_]+$"
+        },
+        "skill_id": {
+          "type": "string",
+          "pattern": "^sql_[a-z0-9_]+$"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "cognitive_level": {
+          "type": "string",
+          "enum": [
+            "identify",
+            "explain",
+            "apply",
+            "debug"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      }
+    },
+    "Misconception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "misconception_id",
+        "skill_id",
+        "label",
+        "description",
+        "severity",
+        "repair_strategy"
+      ],
+      "properties": {
+        "misconception_id": {
+          "type": "string",
+          "pattern": "^mc_[a-z0-9_]+$"
+        },
+        "skill_id": {
+          "type": "string",
+          "pattern": "^sql_[a-z0-9_]+$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "repair_strategy": {
+          "type": "string"
+        },
+        "trigger_patterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "example_wrong_answer": {
+          "type": "string"
+        },
+        "example_fix": {
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      }
+    },
+    "MasteryEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "skill_id",
+        "evidence_type",
+        "rubric",
+        "pass_criteria"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^ev_[a-z0-9_]+$"
+        },
+        "skill_id": {
+          "type": "string",
+          "pattern": "^sql_[a-z0-9_]+$"
+        },
+        "objective_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_type": {
+          "type": "string",
+          "enum": [
+            "write_query",
+            "interpret_result",
+            "debug_query",
+            "choose_query"
+          ]
+        },
+        "rubric": {
+          "type": "string"
+        },
+        "pass_criteria": {
+          "type": "string"
+        },
+        "checker_type": {
+          "type": "string"
+        },
+        "example_prompts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "GraphConfidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "object_type",
+        "object_id",
+        "confidence",
+        "reason_codes"
+      ],
+      "properties": {
+        "object_type": {
+          "type": "string",
+          "enum": [
+            "SkillNode",
+            "PrerequisiteEdge",
+            "LearningObjective",
+            "Misconception",
+            "MasteryEvidence",
+            "LearningAsset"
+          ]
+        },
+        "object_id": {
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "reason_codes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "direct_source_support",
+              "inferred_from_structure",
+              "weak_source_support",
+              "conflicting_sources",
+              "missing_example_support",
+              "oracle_confirmed"
+            ]
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

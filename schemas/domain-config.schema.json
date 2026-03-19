@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/domain-config.schema.json",
+  "title": "DomainConfig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain_id",
+    "version",
+    "goal_statement",
+    "in_scope",
+    "out_of_scope",
+    "core_skill_ids",
+    "learner_profiles",
+    "target_depth"
+  ],
+  "properties": {
+    "domain_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "version": {
+      "type": "string"
+    },
+    "goal_statement": {
+      "type": "string",
+      "minLength": 1
+    },
+    "in_scope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "out_of_scope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "core_skill_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]+$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "learner_profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile_id",
+          "name",
+          "goal_statement",
+          "assumed_known_skills",
+          "target_skills",
+          "priority_misconceptions"
+        ],
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "pattern": "^lp_[a-z0-9_]+$"
+          },
+          "name": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "partial_familiarity",
+              "refresher"
+            ]
+          },
+          "goal_statement": {
+            "type": "string"
+          },
+          "assumed_known_skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "target_skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "priority_misconceptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skip_rules": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferred_asset_mix": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "target_depth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "one_table_only",
+        "where_simple_condition_only",
+        "order_by_single_column_only",
+        "limit_examples_should_pair_with_order_by",
+        "aggregate_functions",
+        "group_by_single_column_only",
+        "allow_having",
+        "allow_aliasing_examples"
+      ],
+      "properties": {
+        "one_table_only": {
+          "type": "boolean"
+        },
+        "where_simple_condition_only": {
+          "type": "boolean"
+        },
+        "order_by_single_column_only": {
+          "type": "boolean"
+        },
+        "limit_examples_should_pair_with_order_by": {
+          "type": "boolean"
+        },
+        "aggregate_functions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "COUNT",
+              "SUM",
+              "AVG"
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "group_by_single_column_only": {
+          "type": "boolean"
+        },
+        "allow_having": {
+          "type": "boolean"
+        },
+        "allow_aliasing_examples": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

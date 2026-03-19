@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/assets.schema.json",
+  "title": "AssetsArtifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain_id",
+    "version",
+    "assets"
+  ],
+  "properties": {
+    "domain_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "version": {
+      "type": "string"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LearningAsset"
+      }
+    }
+  },
+  "$defs": {
+    "LearningAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "asset_type",
+        "title",
+        "skill_ids",
+        "objective_ids",
+        "body",
+        "source_origin",
+        "status"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "pattern": "^asset_[a-z0-9_]+$"
+        },
+        "asset_type": {
+          "type": "string",
+          "enum": [
+            "explanation",
+            "worked_example",
+            "exercise",
+            "hint_ladder",
+            "remediation_snippet",
+            "check_for_understanding",
+            "mini_assessment",
+            "glossary_note"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "skill_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^sql_[a-z0-9_]+$"
+          },
+          "minItems": 1
+        },
+        "objective_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^obj_[a-z0-9_]+$"
+          },
+          "minItems": 1
+        },
+        "body": {
+          "type": "string"
+        },
+        "source_origin": {
+          "type": "string",
+          "enum": [
+            "authored",
+            "extracted",
+            "generated",
+            "repaired"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "reviewed",
+            "locked"
+          ]
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": [
+            "intro",
+            "working",
+            "stretch"
+          ]
+        },
+        "prereq_skill_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "misconception_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "quality_notes": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        }
+      }
+    }
+  }
+}
