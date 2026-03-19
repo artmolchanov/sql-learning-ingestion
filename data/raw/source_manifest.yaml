@@ -1,1 +1,38 @@
-# TODO
+source_pack_id: raw_sql_pack_v0
+domain_id: sql_single_table_v0
+sources:
+  - source_id: expert_notes_raw
+    path: expert_notes_raw.md
+    file_type: notes
+    role: expert_notes
+    expected_quality: medium
+  - source_id: lesson_slides_raw
+    path: lesson_slides_raw.md
+    file_type: pdf_text
+    role: lesson_slides
+    expected_quality: medium
+  - source_id: exercise_sheet_raw
+    path: exercise_sheet_raw.md
+    file_type: exercises
+    role: exercise_sheet
+    expected_quality: medium
+  - source_id: glossary_partial
+    path: glossary_partial.md
+    file_type: glossary
+    role: glossary
+    expected_quality: low
+  - source_id: schema_note_raw
+    path: schema_note_raw.md
+    file_type: schema
+    role: schema_note
+    expected_quality: high
+  - source_id: ablation_plan
+    path: ablation_plan.yaml
+    file_type: yaml
+    role: ablation_plan
+    expected_quality: high
+  - source_id: oracle_hidden
+    path: oracle_hidden.yaml
+    file_type: yaml
+    role: oracle_hidden
+    expected_quality: high
