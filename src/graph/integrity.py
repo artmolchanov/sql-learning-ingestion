@@ -1,22 +1,10 @@
 from __future__ import annotations
 
-from collections import Counter, defaultdict
+from collections import Counter
 from dataclasses import dataclass
 
 from src.models.assets import AssetsArtifact, LearningAsset
 from src.models.graph import GraphArtifact, GraphConfidence, LearningObjective, MasteryEvidence
-
-
-TEACHING_ASSET_TYPES = {
-    "explanation",
-    "worked_example",
-    "exercise",
-    "hint_ladder",
-    "check_for_understanding",
-    "glossary_note",
-}
-REMEDIATION_ASSET_TYPE = "remediation_snippet"
-
 
 @dataclass(frozen=True, slots=True)
 class IntegrityIssue:
@@ -103,9 +91,9 @@ def check_referential_integrity(graph: GraphArtifact, assets: AssetsArtifact) ->
 
 
 def detect_prerequisite_cycles(graph: GraphArtifact) -> list[IntegrityIssue]:
-    adjacency: dict[str, list[str]] = defaultdict(list)
+    adjacency: dict[str, list[str]] = {}
     for edge in graph.prerequisite_edges:
-        adjacency[edge.from_skill_id].append(edge.to_skill_id)
+        adjacency.setdefault(edge.from_skill_id, []).append(edge.to_skill_id)
 
     visited: set[str] = set()
     active: set[str] = set()
@@ -149,7 +137,7 @@ def check_coverage(
 ) -> list[IntegrityIssue]:
     issues: list[IntegrityIssue] = []
     asset_by_objective = _map_assets_by_objective(assets.assets)
-    teaching_assets_by_skill = _map_teaching_assets_by_skill(assets.assets)
+    asset_by_skill = _map_assets_by_skill(assets.assets)
     remediation_assets_by_misconception = _map_remediation_assets_by_misconception(assets.assets)
 
     for objective in graph.learning_objectives:
@@ -185,7 +173,7 @@ def check_coverage(
 
     required_skills = core_skill_ids or set()
     for skill_id in sorted(required_skills):
-        if skill_id not in teaching_assets_by_skill:
+        if skill_id not in asset_by_skill:
             issues.append(
                 IntegrityIssue(
                     code="core_skill_missing_teaching_asset",
@@ -271,30 +259,24 @@ def _check_confidence_mark_refs(
 
 
 def _map_assets_by_objective(assets: list[LearningAsset]) -> dict[str, list[str]]:
-    mapping: dict[str, list[str]] = defaultdict(list)
+    mapping: dict[str, list[str]] = {}
     for asset in assets:
-        if asset.asset_type not in TEACHING_ASSET_TYPES:
-            continue
         for objective_id in asset.objective_ids:
-            mapping[objective_id].append(asset.asset_id)
+            mapping.setdefault(objective_id, []).append(asset.asset_id)
     return mapping
 
 
-def _map_teaching_assets_by_skill(assets: list[LearningAsset]) -> dict[str, list[str]]:
-    mapping: dict[str, list[str]] = defaultdict(list)
+def _map_assets_by_skill(assets: list[LearningAsset]) -> dict[str, list[str]]:
+    mapping: dict[str, list[str]] = {}
     for asset in assets:
-        if asset.asset_type not in TEACHING_ASSET_TYPES:
-            continue
         for skill_id in asset.skill_ids:
-            mapping[skill_id].append(asset.asset_id)
+            mapping.setdefault(skill_id, []).append(asset.asset_id)
     return mapping
 
 
 def _map_remediation_assets_by_misconception(assets: list[LearningAsset]) -> dict[str, list[str]]:
-    mapping: dict[str, list[str]] = defaultdict(list)
+    mapping: dict[str, list[str]] = {}
     for asset in assets:
-        if asset.asset_type != REMEDIATION_ASSET_TYPE:
-            continue
         for misconception_id in asset.misconception_ids or []:
-            mapping[misconception_id].append(asset.asset_id)
+            mapping.setdefault(misconception_id, []).append(asset.asset_id)
     return mapping

@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import pytest
-from jsonschema.exceptions import ValidationError as JsonSchemaValidationError
 from pydantic import ValidationError
 
 from src.graph.ids import ensure_prefixed_id, make_stable_id, normalize_id_fragment
 from src.models.assets import AssetsArtifact
 from src.models.clarify import ClarificationArtifact
+from src.models.common import validate_with_json_schema
 from src.models.critique import CritiqueArtifact
 from src.models.export import ExportArtifact
 from src.models.graph import GraphArtifact
@@ -107,6 +107,7 @@ def make_valid_assets_payload() -> dict:
 def test_graph_artifact_validates_with_pydantic_and_schema() -> None:
     artifact = GraphArtifact.model_validate_and_schema(make_valid_graph_payload())
     assert artifact.skill_nodes[0].skill_id == "sql_select_from"
+    validate_with_json_schema(artifact.model_dump(), "graph.schema.json")
 
 
 def test_graph_artifact_forbids_extra_fields() -> None:
@@ -133,6 +134,7 @@ def test_graph_artifact_schema_rejects_empty_objective_evidence_list() -> None:
 def test_assets_artifact_validates_with_schema() -> None:
     artifact = AssetsArtifact.model_validate_and_schema(make_valid_assets_payload())
     assert len(artifact.assets) == 2
+    validate_with_json_schema(artifact.model_dump(), "assets.schema.json")
 
 
 def test_assets_artifact_rejects_bad_asset_id_pattern() -> None:
@@ -196,6 +198,7 @@ def test_trace_artifact_accepts_datetime_payload() -> None:
         }
     )
     assert artifact.stages[0].stage == "graph_build"
+    validate_with_json_schema(artifact.model_dump(), "trace.schema.json")
 
 
 def test_ingestion_run_validates_schema() -> None:
@@ -213,6 +216,9 @@ def test_ingestion_run_validates_schema() -> None:
         }
     )
     assert artifact.status == "completed"
+    assert "model_config" in artifact.model_dump()
+    assert "model_settings" not in artifact.model_dump()
+    assert artifact.model_dump()["model_config"] == {"main_model": "gpt-5.4"}
 
 
 def test_export_artifact_validates_summary_bounds() -> None:
@@ -234,6 +240,13 @@ def test_export_artifact_validates_summary_bounds() -> None:
         }
     )
     assert artifact.summary.skill_count == 3
+
+
+def test_normal_model_dump_omits_none_and_uses_schema_keys() -> None:
+    artifact = GraphArtifact.model_validate(make_valid_graph_payload())
+    dumped = artifact.model_dump()
+    assert "aliases" not in dumped["skill_nodes"][0]
+    validate_with_json_schema(dumped, "graph.schema.json")
 
 
 def test_id_normalization_is_deterministic() -> None:

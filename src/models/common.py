@@ -16,6 +16,12 @@ SCHEMAS_DIR = REPO_ROOT / "schemas"
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True, use_enum_values=True)
 
+    def model_dump(self, **kwargs: Any) -> dict[str, Any]:
+        kwargs.setdefault("mode", "json")
+        kwargs.setdefault("by_alias", True)
+        kwargs.setdefault("exclude_none", True)
+        return super().model_dump(**kwargs)
+
 
 @lru_cache(maxsize=None)
 def load_json_schema(schema_name: str) -> dict[str, Any]:
@@ -32,7 +38,3 @@ def get_json_schema_validator(schema_name: str) -> Draft202012Validator:
 def validate_with_json_schema(payload: dict[str, Any], schema_name: str) -> None:
     validator = get_json_schema_validator(schema_name)
     validator.validate(payload)
-
-
-def dump_model_for_schema(model: BaseModel) -> dict[str, Any]:
-    return model.model_dump(mode="json", by_alias=True, exclude_none=True)

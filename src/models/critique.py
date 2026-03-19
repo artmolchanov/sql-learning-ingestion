@@ -5,7 +5,7 @@ from typing import Any
 from pydantic import Field, StringConstraints
 from typing_extensions import Annotated
 
-from src.models.common import StrictModel, dump_model_for_schema, validate_with_json_schema
+from src.models.common import StrictModel, validate_with_json_schema
 from src.models.enums import IssueStatus, IssueType, PriorityLevel, ProposedAction
 
 IssueId = Annotated[str, StringConstraints(pattern=r"^crit_[a-z0-9_]+$")]
@@ -29,7 +29,7 @@ class CritiqueArtifact(StrictModel):
     issues: list[CritiqueIssue]
 
     def validate_schema(self) -> None:
-        validate_with_json_schema(dump_model_for_schema(self), "critique.schema.json")
+        validate_with_json_schema(self.model_dump(), "critique.schema.json")
 
     @classmethod
     def model_validate_and_schema(cls, data: Any) -> "CritiqueArtifact":

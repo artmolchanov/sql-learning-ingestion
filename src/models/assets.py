@@ -4,7 +4,7 @@ from typing import Any
 
 from pydantic import Field
 
-from src.models.common import StrictModel, dump_model_for_schema, validate_with_json_schema
+from src.models.common import StrictModel, validate_with_json_schema
 from src.models.enums import AssetType, Confidence, DifficultyLevel, ReviewStatus, SourceOrigin
 from src.models.graph import AssetId, DomainId, MisconceptionId, ObjectiveId, SkillId
 
@@ -31,7 +31,7 @@ class AssetsArtifact(StrictModel):
     assets: list[LearningAsset]
 
     def validate_schema(self) -> None:
-        validate_with_json_schema(dump_model_for_schema(self), "assets.schema.json")
+        validate_with_json_schema(self.model_dump(), "assets.schema.json")
 
     @classmethod
     def model_validate_and_schema(cls, data: Any) -> "AssetsArtifact":

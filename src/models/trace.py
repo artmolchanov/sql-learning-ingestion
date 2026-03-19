@@ -6,7 +6,7 @@ from typing import Any
 from pydantic import Field, StringConstraints
 from typing_extensions import Annotated
 
-from src.models.common import StrictModel, dump_model_for_schema, validate_with_json_schema
+from src.models.common import StrictModel, validate_with_json_schema
 from src.models.enums import RunStatus, StageName
 from src.models.graph import DomainId
 
@@ -26,7 +26,7 @@ class TraceArtifact(StrictModel):
     stages: list[StageTrace] = Field(min_length=1)
 
     def validate_schema(self) -> None:
-        validate_with_json_schema(dump_model_for_schema(self), "trace.schema.json")
+        validate_with_json_schema(self.model_dump(), "trace.schema.json")
 
     @classmethod
     def model_validate_and_schema(cls, data: Any) -> "TraceArtifact":
@@ -45,6 +45,7 @@ class IngestionRun(StrictModel):
     run_id: Annotated[str, StringConstraints(pattern=r"^run_[a-zA-Z0-9_]+$")]
     domain_id: DomainId
     source_pack_id: DomainId
+    # Pydantic reserves `model_config`, so the schema field must stay aliased internally.
     model_settings: ModelConfig = Field(alias="model_config")
     started_at: datetime
     ended_at: datetime
@@ -57,7 +58,7 @@ class IngestionRun(StrictModel):
     notes: str | None = None
 
     def validate_schema(self) -> None:
-        validate_with_json_schema(dump_model_for_schema(self), "run.schema.json")
+        validate_with_json_schema(self.model_dump(), "run.schema.json")
 
     @classmethod
     def model_validate_and_schema(cls, data: Any) -> "IngestionRun":

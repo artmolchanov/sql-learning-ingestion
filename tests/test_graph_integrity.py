@@ -109,6 +109,38 @@ def test_coverage_checks_flag_missing_objective_asset_and_remediation() -> None:
     ]
 
 
+def test_coverage_accepts_any_linked_asset_for_objective_and_core_skill_presence() -> None:
+    graph = GraphArtifact.model_validate_and_schema(make_valid_graph_payload())
+    assets_payload = make_valid_assets_payload()
+    assets_payload["assets"] = [
+        {
+            "asset_id": "asset_mini_select_from_01",
+            "asset_type": "mini_assessment",
+            "title": "SELECT FROM check",
+            "skill_ids": ["sql_select_from"],
+            "objective_ids": ["obj_select_from_01"],
+            "body": "Write a simple query.",
+            "source_origin": "authored",
+            "status": "draft",
+        },
+        {
+            "asset_id": "asset_hint_select_from_01",
+            "asset_type": "hint_ladder",
+            "title": "SELECT star fix",
+            "skill_ids": ["sql_select_from"],
+            "objective_ids": ["obj_select_from_01"],
+            "misconception_ids": ["mc_select_star_means_all_rows"],
+            "body": "Hint sequence for correcting the misconception.",
+            "source_origin": "generated",
+            "status": "draft",
+        },
+    ]
+    assets = AssetsArtifact.model_validate_and_schema(assets_payload)
+
+    issues = check_coverage(graph, assets, core_skill_ids={"sql_select_from"})
+    assert issues == []
+
+
 def test_referential_integrity_flags_skill_lists_that_point_to_missing_assets() -> None:
     graph_payload = make_valid_graph_payload()
     graph_payload["skill_nodes"][0]["asset_ids"] = ["asset_missing"]

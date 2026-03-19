@@ -5,7 +5,7 @@ from typing import Any
 from pydantic import Field, StringConstraints
 from typing_extensions import Annotated
 
-from src.models.common import StrictModel, dump_model_for_schema, validate_with_json_schema
+from src.models.common import StrictModel, validate_with_json_schema
 from src.models.enums import (
     CognitiveLevel,
     Confidence,
@@ -124,7 +124,7 @@ class GraphArtifact(StrictModel):
     confidence_marks: list[GraphConfidence]
 
     def validate_schema(self) -> None:
-        validate_with_json_schema(dump_model_for_schema(self), "graph.schema.json")
+        validate_with_json_schema(self.model_dump(), "graph.schema.json")
 
     @classmethod
     def model_validate_and_schema(cls, data: Any) -> "GraphArtifact":
