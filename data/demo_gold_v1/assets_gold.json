@@ -1,0 +1,148 @@
+{
+  "domain_id": "sql_single_table_v0",
+  "version": "0.1.0",
+  "assets": [
+    {
+      "asset_id": "asset_exercise_where_filtering_exercise",
+      "asset_type": "exercise",
+      "title": "WHERE filtering exercise",
+      "skill_ids": [
+        "sql_where"
+      ],
+      "objective_ids": [
+        "obj_sql_where_write_a_where_clause_with_a_simple_row_level_condition"
+      ],
+      "body": "Write a query that filters employees hired after 2022-01-01.",
+      "source_origin": "extracted",
+      "status": "draft",
+      "misconception_ids": []
+    },
+    {
+      "asset_id": "asset_explanation_aggregate_functions_overview",
+      "asset_type": "explanation",
+      "title": "Aggregate functions overview",
+      "skill_ids": [
+        "sql_aggregates"
+      ],
+      "objective_ids": [
+        "obj_sql_aggregates_use_count_sum_or_avg_to_summarize_a_single_table"
+      ],
+      "body": "COUNT counts rows, SUM totals numeric values, and AVG computes a mean.",
+      "source_origin": "extracted",
+      "status": "draft",
+      "misconception_ids": []
+    },
+    {
+      "asset_id": "asset_explanation_limit_basics",
+      "asset_type": "explanation",
+      "title": "LIMIT basics",
+      "skill_ids": [
+        "sql_limit"
+      ],
+      "objective_ids": [
+        "obj_sql_limit_limit_a_result_set_to_the_first_n_rows"
+      ],
+      "body": "LIMIT keeps the first N rows from the current result set.",
+      "source_origin": "extracted",
+      "status": "draft",
+      "misconception_ids": []
+    },
+    {
+      "asset_id": "asset_explanation_select_from_walkthrough",
+      "asset_type": "explanation",
+      "title": "SELECT FROM walkthrough",
+      "skill_ids": [
+        "sql_select_from"
+      ],
+      "objective_ids": [
+        "obj_sql_select_from_write_a_basic_select_from_query_on_the_employees_table"
+      ],
+      "body": "SELECT chooses columns and FROM names the employees table.",
+      "source_origin": "extracted",
+      "status": "draft",
+      "misconception_ids": []
+    },
+    {
+      "asset_id": "asset_glossary_note_rows_and_columns_glossary",
+      "asset_type": "glossary_note",
+      "title": "Rows and columns glossary",
+      "skill_ids": [
+        "sql_table_model"
+      ],
+      "objective_ids": [
+        "obj_sql_table_model_explain_what_rows_and_columns_represent_in_a_single_table"
+      ],
+      "body": "A row is one record and a column is one field in the employees table.",
+      "source_origin": "extracted",
+      "status": "draft",
+      "misconception_ids": []
+    },
+    {
+      "asset_id": "asset_remediation_snippet_grouped_output_remediation",
+      "asset_type": "remediation_snippet",
+      "title": "Grouped output remediation",
+      "skill_ids": [
+        "sql_group_by"
+      ],
+      "objective_ids": [
+        "obj_sql_group_by_write_a_grouped_summary_query_with_one_grouping_column"
+      ],
+      "body": "Every selected column must either be grouped or aggregated in a grouped summary.",
+      "source_origin": "authored",
+      "status": "reviewed",
+      "misconception_ids": [
+        "mc_sql_group_by_group_by_can_select_any_extra_column"
+      ]
+    },
+    {
+      "asset_id": "asset_remediation_snippet_why_limit_should_pair_with_order_by",
+      "asset_type": "remediation_snippet",
+      "title": "Why LIMIT should pair with ORDER BY",
+      "skill_ids": [
+        "sql_limit",
+        "sql_order_by"
+      ],
+      "objective_ids": [
+        "obj_sql_limit_limit_a_result_set_to_the_first_n_rows",
+        "obj_sql_order_by_sort_query_results_by_one_column_in_ascending_or_descending_order"
+      ],
+      "body": "Without ORDER BY, LIMIT does not guarantee which rows appear first.",
+      "source_origin": "generated",
+      "status": "draft",
+      "misconception_ids": [
+        "mc_sql_limit_limit_alone_is_stable_ordering"
+      ]
+    },
+    {
+      "asset_id": "asset_worked_example_group_by_department_example",
+      "asset_type": "worked_example",
+      "title": "GROUP BY department example",
+      "skill_ids": [
+        "sql_group_by",
+        "sql_aggregates"
+      ],
+      "objective_ids": [
+        "obj_sql_group_by_write_a_grouped_summary_query_with_one_grouping_column"
+      ],
+      "body": "SELECT department, COUNT(*) FROM employees GROUP BY department;",
+      "source_origin": "authored",
+      "status": "reviewed",
+      "misconception_ids": []
+    },
+    {
+      "asset_id": "asset_worked_example_order_by_salary_example",
+      "asset_type": "worked_example",
+      "title": "ORDER BY salary example",
+      "skill_ids": [
+        "sql_order_by"
+      ],
+      "objective_ids": [
+        "obj_sql_order_by_sort_query_results_by_one_column_in_ascending_or_descending_order"
+      ],
+      "body": "SELECT name, salary FROM employees ORDER BY salary DESC;",
+      "source_origin": "extracted",
+      "status": "draft",
+      "misconception_ids": []
+    }
+  ]
+}

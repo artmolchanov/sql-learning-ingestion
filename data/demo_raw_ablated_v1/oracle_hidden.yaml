@@ -1,0 +1,30 @@
+run_id: run_demo_ablation_0002
+answers:
+- question_id: cq_missing_prereq_sql_aggregates_sql_group_by
+  answer: Add a hard prerequisite from aggregates to GROUP BY.
+  updates:
+    action: ensure
+    from_skill_id: sql_aggregates
+    to_skill_id: sql_group_by
+    relation_type: hard_prereq
+    rationale: Learners need aggregate reasoning before grouped summaries.
+- question_id: cq_missing_prereq_sql_order_by_sql_limit
+  answer: Add a recommended-before relation from ORDER BY to LIMIT.
+  updates:
+    action: ensure
+    from_skill_id: sql_order_by
+    to_skill_id: sql_limit
+    relation_type: recommended_before
+    rationale: LIMIT examples in v0 should pair with ORDER BY for stable result ordering.
+- question_id: cq_missing_prereq_sql_table_model_sql_group_by
+  answer: Add a hard prerequisite from the table model to GROUP BY.
+  updates:
+    action: ensure
+    from_skill_id: sql_table_model
+    to_skill_id: sql_group_by
+    relation_type: hard_prereq
+    rationale: GROUP BY depends on understanding rows, columns, and grouped output.
+- question_id: cq_depth_choice_sql_group_by
+  answer: Keep GROUP BY at working depth in v0.
+  updates:
+    depth_level: working

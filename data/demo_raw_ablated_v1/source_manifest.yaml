@@ -1,0 +1,43 @@
+source_pack_id: demo_sql_pack_ablation_v1
+domain_id: sql_single_table_v0
+sources:
+- source_id: expert_notes_raw
+  path: expert_notes_raw.md
+  file_type: notes
+  role: expert_notes
+  expected_quality: medium
+- source_id: lesson_outline_partial
+  path: lesson_outline_partial.md
+  file_type: markdown
+  role: lesson_outline
+  expected_quality: medium
+- source_id: lesson_slides_partial
+  path: lesson_slides_partial.md
+  file_type: pdf_text
+  role: lesson_slides
+  expected_quality: medium
+- source_id: exercise_sheet_partial
+  path: exercise_sheet_partial.md
+  file_type: exercises
+  role: exercise_sheet
+  expected_quality: medium
+- source_id: glossary_partial
+  path: glossary_partial.md
+  file_type: glossary
+  role: glossary
+  expected_quality: low
+- source_id: schema_note_raw
+  path: schema_note_raw.md
+  file_type: schema
+  role: schema_note
+  expected_quality: high
+- source_id: ablation_plan
+  path: ablation_plan.yaml
+  file_type: yaml
+  role: ablation_plan
+  expected_quality: high
+- source_id: oracle_hidden
+  path: oracle_hidden.yaml
+  file_type: yaml
+  role: oracle_hidden
+  expected_quality: high

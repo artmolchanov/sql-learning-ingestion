@@ -65,3 +65,70 @@ def test_deterministic_critique_maps_severity_and_actions() -> None:
     assert issues_by_type["missing_objective"].auto_repairable is False
     assert issues_by_type["asset_gap"].proposed_action == "auto_repair"
     assert issues_by_type["asset_gap"].auto_repairable is True
+
+
+def test_deterministic_critique_surfaces_bounded_missing_prereqs() -> None:
+    graph_payload = make_valid_graph_payload()
+    graph_payload["skill_nodes"].extend(
+        [
+            {
+                "skill_id": "sql_table_model",
+                "name": "Table model",
+                "description": "Understand rows columns and a single table.",
+                "category": "concept",
+                "depth_level": "intro",
+                "status": "draft",
+                "confidence": "medium",
+            },
+            {
+                "skill_id": "sql_order_by",
+                "name": "ORDER BY",
+                "description": "Sort rows by one column.",
+                "category": "procedure",
+                "depth_level": "intro",
+                "status": "draft",
+                "confidence": "medium",
+            },
+            {
+                "skill_id": "sql_limit",
+                "name": "LIMIT",
+                "description": "Keep the top few rows.",
+                "category": "procedure",
+                "depth_level": "intro",
+                "status": "draft",
+                "confidence": "medium",
+            },
+            {
+                "skill_id": "sql_aggregates",
+                "name": "Aggregates",
+                "description": "Use COUNT SUM and AVG.",
+                "category": "procedure",
+                "depth_level": "intro",
+                "status": "draft",
+                "confidence": "medium",
+            },
+            {
+                "skill_id": "sql_group_by",
+                "name": "GROUP BY",
+                "description": "Group rows by one column.",
+                "category": "composition",
+                "depth_level": "working",
+                "status": "draft",
+                "confidence": "medium",
+            },
+        ]
+    )
+    assets_payload = make_valid_assets_payload()
+
+    critique = critique_graph_artifacts(
+        run_id="run_0001",
+        graph=GraphArtifact.model_validate(graph_payload),
+        assets=AssetsArtifact.model_validate(assets_payload),
+    )
+
+    prereq_issue_types = {issue.issue_type for issue in critique.issues}
+    assert "missing_prereq" in prereq_issue_types
+    prereq_targets = {tuple(issue.target_object_ids) for issue in critique.issues if issue.issue_type == "missing_prereq"}
+    assert ("sql_aggregates", "sql_group_by") in prereq_targets
+    assert ("sql_table_model", "sql_group_by") in prereq_targets
+    assert ("sql_order_by", "sql_limit") in prereq_targets

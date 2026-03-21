@@ -1,2 +1,113 @@
-def test_placeholder() -> None:
-    assert True
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from typer.testing import CliRunner
+
+from src.cli.validate_bundle import app, validate_bundle
+from src.export.bundle import build_export_bundle
+from tests.test_models import make_valid_assets_payload, make_valid_graph_payload
+
+
+RUNNER = CliRunner()
+
+
+def write_final_run(run_dir: Path, *, blocking_issue: bool = False) -> None:
+    run_dir.mkdir(parents=True, exist_ok=True)
+    graph_payload = make_valid_graph_payload()
+    assets_payload = make_valid_assets_payload()
+    critique_payload = {
+        "run_id": run_dir.name,
+        "issues": (
+            [
+                {
+                    "issue_id": "crit_001",
+                    "issue_type": "graph_integrity",
+                    "severity": "high",
+                    "description": "Blocking issue remains unresolved.",
+                    "target_object_ids": ["sql_select_from"],
+                    "proposed_action": "manual_review",
+                    "auto_repairable": False,
+                    "status": "needs_oracle",
+                }
+            ]
+            if blocking_issue
+            else []
+        ),
+    }
+    trace_payload = {
+        "run_id": run_dir.name,
+        "stages": [
+            {
+                "stage": "ingest",
+                "started_at": "2026-03-21T09:00:00Z",
+                "ended_at": "2026-03-21T09:01:00Z",
+                "inputs": ["source_manifest.yaml"],
+                "outputs": ["normalized_chunks.jsonl"],
+                "warnings": [],
+                "metrics": {"chunk_count": 1},
+            }
+        ],
+    }
+
+    (run_dir / "graph_final.json").write_text(json.dumps(graph_payload, indent=2), encoding="utf-8")
+    (run_dir / "assets_final.json").write_text(json.dumps(assets_payload, indent=2), encoding="utf-8")
+    (run_dir / "critique_final.json").write_text(json.dumps(critique_payload, indent=2), encoding="utf-8")
+    (run_dir / "trace.json").write_text(json.dumps(trace_payload, indent=2), encoding="utf-8")
+
+
+def test_build_export_bundle_writes_manifest_summary_and_profiles(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run_0001"
+    write_final_run(run_dir)
+
+    result = build_export_bundle(run_dir)
+
+    assert result["bundle_path"] == "export_bundle.json"
+    assert (run_dir / "export_bundle.json").exists()
+    assert (run_dir / "export_summary.json").exists()
+    assert (run_dir / "profiles.json").exists()
+
+    profiles_payload = json.loads((run_dir / "profiles.json").read_text(encoding="utf-8"))
+    assert profiles_payload["derived"] is True
+    assert [profile["profile_id"] for profile in profiles_payload["profiles"]] == [
+        "lp_beginner",
+        "lp_partial_familiarity",
+        "lp_refresher",
+    ]
+
+
+def test_bundle_valid_can_coexist_with_launchable_false(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run_0001"
+    write_final_run(run_dir, blocking_issue=True)
+
+    build_export_bundle(run_dir)
+    checklist = validate_bundle(run_dir)
+
+    assert checklist["bundle_valid"] is True
+    assert checklist["launchable"] is False
+    assert "unresolved_blocking_issues" in checklist["launch_blockers"]
+
+
+def test_validate_bundle_fails_when_required_file_missing(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run_0001"
+    write_final_run(run_dir)
+    (run_dir / "trace.json").unlink()
+
+    checklist = validate_bundle(run_dir)
+
+    assert checklist["bundle_valid"] is False
+    assert checklist["launchable"] is False
+    assert any(blocker.startswith("missing_file:trace.json") for blocker in checklist["launch_blockers"])
+
+
+def test_validate_bundle_cli_exits_nonzero_for_non_launchable_bundle(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run_0001"
+    write_final_run(run_dir, blocking_issue=True)
+    build_export_bundle(run_dir)
+
+    result = RUNNER.invoke(app, ["--run-dir", str(run_dir)])
+
+    assert result.exit_code == 1
+    assert '"bundle_valid": true' in result.stdout
+    assert '"launchable": false' in result.stdout

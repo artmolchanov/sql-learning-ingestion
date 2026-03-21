@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from src.critique.issue_builder import DeterministicFinding, build_critique_artifact
+from src.graph.ids import normalize_id_fragment
 from src.graph.integrity import IntegrityIssue, validate_graph_artifacts
 from src.models.assets import AssetsArtifact
 from src.models.critique import CritiqueArtifact
@@ -24,6 +25,12 @@ OUT_OF_SCOPE_TERMS = {
 
 HIGH_CONFIDENCE_WITHOUT_SUPPORT_CODES = {"weak_source_support", "missing_example_support"}
 
+MISSING_PREREQ_RULES = (
+    ("group_by", "aggregates", "GROUP BY should build on aggregate reasoning in v0."),
+    ("group_by", "table_model", "GROUP BY should depend on the table/row/column mental model in v0."),
+    ("limit", "order_by", "LIMIT examples in v0 should pair with ORDER BY to avoid unstable result ordering."),
+)
+
 
 def critique_graph_artifacts(
     run_id: str, graph: GraphArtifact, assets: AssetsArtifact, core_skill_ids: set[str] | None = None
@@ -40,6 +47,7 @@ def collect_deterministic_findings(
     findings.extend(_find_missing_skill_objectives(graph))
     findings.extend(_find_missing_skill_evidence(graph))
     findings.extend(_find_missing_skill_misconceptions(graph))
+    findings.extend(_find_missing_prereq_candidates(graph))
     findings.extend(_find_low_confidence_hotspots(graph))
     findings.extend(_map_integrity_issues(validate_graph_artifacts(graph, assets, core_skill_ids=core_skill_ids)))
     return findings
@@ -123,6 +131,55 @@ def _find_missing_skill_misconceptions(graph: GraphArtifact) -> list[Determinist
         for skill_id, misconception_ids in sorted(misconception_ids_by_skill.items())
         if not misconception_ids
     ]
+
+
+def _find_missing_prereq_candidates(graph: GraphArtifact) -> list[DeterministicFinding]:
+    findings: list[DeterministicFinding] = []
+    skill_ids_by_fragment: dict[str, list[str]] = {}
+    normalized_skill_text: dict[str, str] = {}
+    for skill in graph.skill_nodes:
+        normalized_text = normalize_id_fragment(f"{skill.skill_id} {skill.name}")
+        normalized_skill_text[skill.skill_id] = normalized_text
+        for fragment in ("group_by", "aggregates", "table_model", "order_by", "limit"):
+            if fragment in normalized_text:
+                skill_ids_by_fragment.setdefault(fragment, []).append(skill.skill_id)
+
+    edge_pairs = {(edge.from_skill_id, edge.to_skill_id) for edge in graph.prerequisite_edges}
+    for target_fragment, prereq_fragment, rationale in MISSING_PREREQ_RULES:
+        for target_skill_id in sorted(skill_ids_by_fragment.get(target_fragment, [])):
+            for prereq_skill_id in sorted(skill_ids_by_fragment.get(prereq_fragment, [])):
+                if prereq_skill_id == target_skill_id:
+                    continue
+                if (prereq_skill_id, target_skill_id) in edge_pairs:
+                    continue
+                if (target_skill_id, prereq_skill_id) in edge_pairs:
+                    findings.append(
+                        DeterministicFinding(
+                            issue_type="wrong_prereq_direction",
+                            severity="high",
+                            description=(
+                                f"Prerequisite direction between {prereq_skill_id} and {target_skill_id} "
+                                f"appears reversed. {rationale}"
+                            ),
+                            target_object_ids=(prereq_skill_id, target_skill_id),
+                            proposed_action="ask_oracle",
+                            auto_repairable=False,
+                        )
+                    )
+                    continue
+                findings.append(
+                    DeterministicFinding(
+                        issue_type="missing_prereq",
+                        severity="high",
+                        description=(
+                            f"Skill {target_skill_id} may require prerequisite {prereq_skill_id}. {rationale}"
+                        ),
+                        target_object_ids=(prereq_skill_id, target_skill_id),
+                        proposed_action="ask_oracle",
+                        auto_repairable=False,
+                    )
+                )
+    return findings
 
 
 def _find_low_confidence_hotspots(graph: GraphArtifact) -> list[DeterministicFinding]:

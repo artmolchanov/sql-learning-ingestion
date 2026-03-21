@@ -1,0 +1,354 @@
+{
+  "domain_id": "sql_single_table_v0",
+  "version": "0.1.0",
+  "final_goal": "Write basic SQL queries for simple analytical tasks on a single table",
+  "skill_nodes": [
+    {
+      "skill_id": "sql_aggregates",
+      "name": "aggregates",
+      "description": "Use COUNT, SUM, and AVG on one table.",
+      "category": "procedure",
+      "depth_level": "working",
+      "status": "draft",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ],
+      "objective_ids": [
+        "obj_sql_aggregates_use_count_sum_or_avg_to_summarize_a_single_table"
+      ],
+      "asset_ids": [
+        "asset_explanation_aggregate_functions_overview",
+        "asset_worked_example_group_by_department_example"
+      ]
+    },
+    {
+      "skill_id": "sql_group_by",
+      "name": "group by",
+      "description": "Build grouped summaries with one grouping column.",
+      "category": "composition",
+      "depth_level": "intro",
+      "status": "draft",
+      "confidence": "medium",
+      "objective_ids": [
+        "obj_sql_group_by_write_a_grouped_summary_query_with_one_grouping_column"
+      ],
+      "asset_ids": [
+        "asset_remediation_snippet_grouped_output_remediation",
+        "asset_worked_example_group_by_department_example"
+      ],
+      "misconception_ids": [
+        "mc_sql_group_by_group_by_can_select_any_extra_column"
+      ]
+    },
+    {
+      "skill_id": "sql_limit",
+      "name": "limit",
+      "description": "Keep the first N rows from a result set.",
+      "category": "procedure",
+      "depth_level": "intro",
+      "status": "draft",
+      "confidence": "high",
+      "objective_ids": [
+        "obj_sql_limit_limit_a_result_set_to_the_first_n_rows"
+      ],
+      "asset_ids": [
+        "asset_explanation_limit_basics",
+        "asset_remediation_snippet_why_limit_should_pair_with_order_by"
+      ],
+      "misconception_ids": [
+        "mc_sql_limit_limit_alone_is_stable_ordering"
+      ]
+    },
+    {
+      "skill_id": "sql_order_by",
+      "name": "order by",
+      "description": "Sort rows by one column.",
+      "category": "procedure",
+      "depth_level": "intro",
+      "status": "draft",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_lesson_slides_partial_0000"
+      ],
+      "objective_ids": [
+        "obj_sql_order_by_sort_query_results_by_one_column_in_ascending_or_descending_order"
+      ],
+      "asset_ids": [
+        "asset_remediation_snippet_why_limit_should_pair_with_order_by",
+        "asset_worked_example_order_by_salary_example"
+      ]
+    },
+    {
+      "skill_id": "sql_select_from",
+      "name": "select from",
+      "description": "Write a basic SELECT FROM query on one table.",
+      "category": "procedure",
+      "depth_level": "intro",
+      "status": "draft",
+      "confidence": "high",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ],
+      "objective_ids": [
+        "obj_sql_select_from_write_a_basic_select_from_query_on_the_employees_table"
+      ],
+      "asset_ids": [
+        "asset_explanation_select_from_walkthrough"
+      ]
+    },
+    {
+      "skill_id": "sql_table_model",
+      "name": "table model",
+      "description": "Understand rows, columns, and a single table.",
+      "category": "concept",
+      "depth_level": "intro",
+      "status": "draft",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_schema_note_raw_0000"
+      ],
+      "objective_ids": [
+        "obj_sql_table_model_explain_what_rows_and_columns_represent_in_a_single_table"
+      ],
+      "asset_ids": [
+        "asset_glossary_note_rows_and_columns_glossary"
+      ]
+    },
+    {
+      "skill_id": "sql_where",
+      "name": "where",
+      "description": "Filter rows with a simple WHERE condition.",
+      "category": "procedure",
+      "depth_level": "working",
+      "status": "draft",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ],
+      "objective_ids": [
+        "obj_sql_where_write_a_where_clause_with_a_simple_row_level_condition"
+      ],
+      "asset_ids": [
+        "asset_exercise_where_filtering_exercise"
+      ],
+      "misconception_ids": [
+        "mc_sql_where_where_compares_the_displayed_rows_only"
+      ]
+    }
+  ],
+  "prerequisite_edges": [
+    {
+      "edge_id": "edge_sql_aggregates_to_sql_group_by",
+      "from_skill_id": "sql_aggregates",
+      "to_skill_id": "sql_group_by",
+      "relation_type": "hard_prereq",
+      "rationale": "Grouped summaries depend on aggregate reasoning.",
+      "confidence": "high"
+    },
+    {
+      "edge_id": "edge_sql_order_by_to_sql_limit",
+      "from_skill_id": "sql_order_by",
+      "to_skill_id": "sql_limit",
+      "relation_type": "recommended_before",
+      "rationale": "LIMIT examples in v0 should pair with ORDER BY for stable result ordering.",
+      "confidence": "high"
+    },
+    {
+      "edge_id": "edge_sql_select_from_to_sql_aggregates",
+      "from_skill_id": "sql_select_from",
+      "to_skill_id": "sql_aggregates",
+      "relation_type": "hard_prereq",
+      "rationale": "Aggregates still use the base query shape.",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ]
+    },
+    {
+      "edge_id": "edge_sql_select_from_to_sql_order_by",
+      "from_skill_id": "sql_select_from",
+      "to_skill_id": "sql_order_by",
+      "relation_type": "hard_prereq",
+      "rationale": "Sorting assumes the learner can already write a base query.",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_lesson_slides_partial_0000"
+      ]
+    },
+    {
+      "edge_id": "edge_sql_select_from_to_sql_where",
+      "from_skill_id": "sql_select_from",
+      "to_skill_id": "sql_where",
+      "relation_type": "hard_prereq",
+      "rationale": "Filtering builds on the base query shape.",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ]
+    },
+    {
+      "edge_id": "edge_sql_table_model_to_sql_group_by",
+      "from_skill_id": "sql_table_model",
+      "to_skill_id": "sql_group_by",
+      "relation_type": "hard_prereq",
+      "rationale": "GROUP BY depends on understanding grouped rows and columns.",
+      "confidence": "high"
+    },
+    {
+      "edge_id": "edge_sql_table_model_to_sql_select_from",
+      "from_skill_id": "sql_table_model",
+      "to_skill_id": "sql_select_from",
+      "relation_type": "hard_prereq",
+      "rationale": "Need the table mental model before writing queries.",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ]
+    }
+  ],
+  "learning_objectives": [
+    {
+      "objective_id": "obj_sql_aggregates_use_count_sum_or_avg_to_summarize_a_single_table",
+      "skill_id": "sql_aggregates",
+      "statement": "Use COUNT, SUM, or AVG to summarize a single table.",
+      "cognitive_level": "apply",
+      "evidence_ids": [
+        "ev_sql_aggregates_write_query_uses_count_sum_or_avg_correctly"
+      ]
+    },
+    {
+      "objective_id": "obj_sql_group_by_write_a_grouped_summary_query_with_one_grouping_column",
+      "skill_id": "sql_group_by",
+      "statement": "Write a grouped summary query with one grouping column.",
+      "cognitive_level": "apply",
+      "evidence_ids": [
+        "ev_sql_group_by_write_query_writes_a_grouped_summary_with_one_grouping_column"
+      ],
+      "priority": "high"
+    },
+    {
+      "objective_id": "obj_sql_limit_limit_a_result_set_to_the_first_n_rows",
+      "skill_id": "sql_limit",
+      "statement": "Limit a result set to the first N rows.",
+      "cognitive_level": "apply",
+      "evidence_ids": [
+        "ev_sql_limit_write_query_limits_the_result_set_correctly"
+      ]
+    },
+    {
+      "objective_id": "obj_sql_order_by_sort_query_results_by_one_column_in_ascending_or_descending_order",
+      "skill_id": "sql_order_by",
+      "statement": "Sort query results by one column in ascending or descending order.",
+      "cognitive_level": "apply",
+      "evidence_ids": [
+        "ev_sql_order_by_write_query_applies_order_by_to_the_requested_column"
+      ]
+    },
+    {
+      "objective_id": "obj_sql_select_from_write_a_basic_select_from_query_on_the_employees_table",
+      "skill_id": "sql_select_from",
+      "statement": "Write a basic SELECT FROM query on the employees table.",
+      "cognitive_level": "apply",
+      "evidence_ids": [
+        "ev_sql_select_from_write_query_writes_a_valid_select_from_query"
+      ]
+    },
+    {
+      "objective_id": "obj_sql_table_model_explain_what_rows_and_columns_represent_in_a_single_table",
+      "skill_id": "sql_table_model",
+      "statement": "Explain what rows and columns represent in a single table.",
+      "cognitive_level": "explain",
+      "evidence_ids": [
+        "ev_sql_table_model_interpret_result_correctly_identifies_rows_and_columns"
+      ]
+    },
+    {
+      "objective_id": "obj_sql_where_write_a_where_clause_with_a_simple_row_level_condition",
+      "skill_id": "sql_where",
+      "statement": "Write a WHERE clause with a simple row-level condition.",
+      "cognitive_level": "apply",
+      "evidence_ids": [
+        "ev_sql_where_write_query_adds_a_correct_where_predicate"
+      ]
+    }
+  ],
+  "misconceptions": [
+    {
+      "misconception_id": "mc_sql_group_by_group_by_can_select_any_extra_column",
+      "skill_id": "sql_group_by",
+      "label": "GROUP BY can select any extra column",
+      "description": "Learner tries to select a non-grouped, non-aggregated column in grouped output.",
+      "severity": "high",
+      "repair_strategy": "Explain grouped columns and aggregate output rules."
+    },
+    {
+      "misconception_id": "mc_sql_limit_limit_alone_is_stable_ordering",
+      "skill_id": "sql_limit",
+      "label": "LIMIT alone is stable ordering",
+      "description": "Learner assumes LIMIT returns the same top rows without ORDER BY.",
+      "severity": "high",
+      "repair_strategy": "Pair LIMIT with explicit ordering in v0 examples."
+    },
+    {
+      "misconception_id": "mc_sql_where_where_compares_the_displayed_rows_only",
+      "skill_id": "sql_where",
+      "label": "WHERE compares the displayed rows only",
+      "description": "Learner thinks WHERE runs after the result is displayed.",
+      "severity": "medium",
+      "repair_strategy": "Explain that WHERE filters rows before projection."
+    }
+  ],
+  "mastery_evidence": [
+    {
+      "evidence_id": "ev_sql_aggregates_write_query_uses_count_sum_or_avg_correctly",
+      "skill_id": "sql_aggregates",
+      "evidence_type": "write_query",
+      "rubric": "Uses COUNT, SUM, or AVG correctly.",
+      "pass_criteria": "Produces the requested one-table summary."
+    },
+    {
+      "evidence_id": "ev_sql_group_by_write_query_writes_a_grouped_summary_with_one_grouping_column",
+      "skill_id": "sql_group_by",
+      "evidence_type": "write_query",
+      "rubric": "Writes a grouped summary with one grouping column.",
+      "pass_criteria": "Returns one row per group with a valid aggregate."
+    },
+    {
+      "evidence_id": "ev_sql_limit_write_query_limits_the_result_set_correctly",
+      "skill_id": "sql_limit",
+      "evidence_type": "write_query",
+      "rubric": "Limits the result set correctly.",
+      "pass_criteria": "Returns no more than the requested number of rows."
+    },
+    {
+      "evidence_id": "ev_sql_order_by_write_query_applies_order_by_to_the_requested_column",
+      "skill_id": "sql_order_by",
+      "evidence_type": "write_query",
+      "rubric": "Applies ORDER BY to the requested column.",
+      "pass_criteria": "Returns rows in the requested order."
+    },
+    {
+      "evidence_id": "ev_sql_select_from_write_query_writes_a_valid_select_from_query",
+      "skill_id": "sql_select_from",
+      "evidence_type": "write_query",
+      "rubric": "Writes a valid SELECT FROM query.",
+      "pass_criteria": "Returns the requested columns from employees."
+    },
+    {
+      "evidence_id": "ev_sql_table_model_interpret_result_correctly_identifies_rows_and_columns",
+      "skill_id": "sql_table_model",
+      "evidence_type": "interpret_result",
+      "rubric": "Correctly identifies rows and columns.",
+      "pass_criteria": "Explains the role of a row and a column."
+    },
+    {
+      "evidence_id": "ev_sql_where_write_query_adds_a_correct_where_predicate",
+      "skill_id": "sql_where",
+      "evidence_type": "write_query",
+      "rubric": "Adds a correct WHERE predicate.",
+      "pass_criteria": "Filters rows with the requested condition."
+    }
+  ],
+  "confidence_marks": []
+}

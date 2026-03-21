@@ -1,0 +1,6 @@
+removed_or_weakened:
+- explicit aggregates -> group by prerequisite
+- explicit table model -> group by prerequisite
+- explicit order by -> limit dependency
+- worked example for group by output rules
+- full misconception coverage for ordering/aggregates

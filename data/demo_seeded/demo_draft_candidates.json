@@ -1,0 +1,389 @@
+{
+  "domain_id": "sql_single_table_v0",
+  "version": "0.1.0",
+  "final_goal": "Write basic SQL queries for simple analytical tasks on a single table",
+  "skills": [
+    {
+      "name": "table model",
+      "description": "Understand rows, columns, and a single table.",
+      "category": "concept",
+      "depth_level": "intro",
+      "status": "draft",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_schema_note_raw_0000"
+      ]
+    },
+    {
+      "name": "select from",
+      "description": "Write a basic SELECT FROM query on one table.",
+      "category": "procedure",
+      "depth_level": "intro",
+      "status": "draft",
+      "confidence": "high",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ]
+    },
+    {
+      "name": "where",
+      "description": "Filter rows with a simple WHERE condition.",
+      "category": "procedure",
+      "depth_level": "working",
+      "status": "draft",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ]
+    },
+    {
+      "name": "order by",
+      "description": "Sort rows by one column.",
+      "category": "procedure",
+      "depth_level": "intro",
+      "status": "draft",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_lesson_slides_partial_0000"
+      ]
+    },
+    {
+      "name": "limit",
+      "description": "Keep the first N rows from a result set.",
+      "category": "procedure",
+      "depth_level": "intro",
+      "status": "draft",
+      "confidence": "high"
+    },
+    {
+      "name": "aggregates",
+      "description": "Use COUNT, SUM, and AVG on one table.",
+      "category": "procedure",
+      "depth_level": "working",
+      "status": "draft",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ]
+    },
+    {
+      "name": "group by",
+      "description": "Build grouped summaries with one grouping column.",
+      "category": "composition",
+      "depth_level": "intro",
+      "status": "draft",
+      "confidence": "medium"
+    }
+  ],
+  "prerequisite_edges": [
+    {
+      "from_skill": "table model",
+      "to_skill": "select from",
+      "relation_type": "hard_prereq",
+      "rationale": "Need the table mental model before writing queries.",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ]
+    },
+    {
+      "from_skill": "select from",
+      "to_skill": "where",
+      "relation_type": "hard_prereq",
+      "rationale": "Filtering builds on the base query shape.",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ]
+    },
+    {
+      "from_skill": "select from",
+      "to_skill": "order by",
+      "relation_type": "hard_prereq",
+      "rationale": "Sorting assumes the learner can already write a base query.",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_lesson_slides_partial_0000"
+      ]
+    },
+    {
+      "from_skill": "select from",
+      "to_skill": "aggregates",
+      "relation_type": "hard_prereq",
+      "rationale": "Aggregates still use the base query shape.",
+      "confidence": "medium",
+      "source_refs": [
+        "chunk_expert_notes_raw_0000"
+      ]
+    }
+  ],
+  "learning_objectives": [
+    {
+      "key": "obj_table_model",
+      "skill_name": "table model",
+      "statement": "Explain what rows and columns represent in a single table.",
+      "cognitive_level": "explain",
+      "evidence_keys": [
+        "ev_table_model"
+      ]
+    },
+    {
+      "key": "obj_select_from",
+      "skill_name": "select from",
+      "statement": "Write a basic SELECT FROM query on the employees table.",
+      "cognitive_level": "apply",
+      "evidence_keys": [
+        "ev_select_from"
+      ]
+    },
+    {
+      "key": "obj_where",
+      "skill_name": "where",
+      "statement": "Write a WHERE clause with a simple row-level condition.",
+      "cognitive_level": "apply",
+      "evidence_keys": [
+        "ev_where"
+      ]
+    },
+    {
+      "key": "obj_order_by",
+      "skill_name": "order by",
+      "statement": "Sort query results by one column in ascending or descending order.",
+      "cognitive_level": "apply",
+      "evidence_keys": [
+        "ev_order_by"
+      ]
+    },
+    {
+      "key": "obj_limit",
+      "skill_name": "limit",
+      "statement": "Limit a result set to the first N rows.",
+      "cognitive_level": "apply",
+      "evidence_keys": [
+        "ev_limit"
+      ]
+    },
+    {
+      "key": "obj_aggregates",
+      "skill_name": "aggregates",
+      "statement": "Use COUNT, SUM, or AVG to summarize a single table.",
+      "cognitive_level": "apply",
+      "evidence_keys": [
+        "ev_aggregates"
+      ]
+    },
+    {
+      "key": "obj_group_by",
+      "skill_name": "group by",
+      "statement": "Write a grouped summary query with one grouping column.",
+      "cognitive_level": "apply",
+      "evidence_keys": [
+        "ev_group_by"
+      ],
+      "priority": "high"
+    }
+  ],
+  "misconceptions": [
+    {
+      "key": "mc_where_compare",
+      "skill_name": "where",
+      "label": "WHERE compares the displayed rows only",
+      "description": "Learner thinks WHERE runs after the result is displayed.",
+      "severity": "medium",
+      "repair_strategy": "Explain that WHERE filters rows before projection."
+    },
+    {
+      "key": "mc_limit_without_order",
+      "skill_name": "limit",
+      "label": "LIMIT alone is stable ordering",
+      "description": "Learner assumes LIMIT returns the same top rows without ORDER BY.",
+      "severity": "high",
+      "repair_strategy": "Pair LIMIT with explicit ordering in v0 examples."
+    },
+    {
+      "key": "mc_group_by_output",
+      "skill_name": "group by",
+      "label": "GROUP BY can select any extra column",
+      "description": "Learner tries to select a non-grouped, non-aggregated column in grouped output.",
+      "severity": "high",
+      "repair_strategy": "Explain grouped columns and aggregate output rules."
+    }
+  ],
+  "mastery_evidence": [
+    {
+      "key": "ev_table_model",
+      "skill_name": "table model",
+      "evidence_type": "interpret_result",
+      "rubric": "Correctly identifies rows and columns.",
+      "pass_criteria": "Explains the role of a row and a column.",
+      "objective_keys": [
+        "obj_table_model"
+      ]
+    },
+    {
+      "key": "ev_select_from",
+      "skill_name": "select from",
+      "evidence_type": "write_query",
+      "rubric": "Writes a valid SELECT FROM query.",
+      "pass_criteria": "Returns the requested columns from employees.",
+      "objective_keys": [
+        "obj_select_from"
+      ]
+    },
+    {
+      "key": "ev_where",
+      "skill_name": "where",
+      "evidence_type": "write_query",
+      "rubric": "Adds a correct WHERE predicate.",
+      "pass_criteria": "Filters rows with the requested condition.",
+      "objective_keys": [
+        "obj_where"
+      ]
+    },
+    {
+      "key": "ev_order_by",
+      "skill_name": "order by",
+      "evidence_type": "write_query",
+      "rubric": "Applies ORDER BY to the requested column.",
+      "pass_criteria": "Returns rows in the requested order.",
+      "objective_keys": [
+        "obj_order_by"
+      ]
+    },
+    {
+      "key": "ev_limit",
+      "skill_name": "limit",
+      "evidence_type": "write_query",
+      "rubric": "Limits the result set correctly.",
+      "pass_criteria": "Returns no more than the requested number of rows.",
+      "objective_keys": [
+        "obj_limit"
+      ]
+    },
+    {
+      "key": "ev_aggregates",
+      "skill_name": "aggregates",
+      "evidence_type": "write_query",
+      "rubric": "Uses COUNT, SUM, or AVG correctly.",
+      "pass_criteria": "Produces the requested one-table summary.",
+      "objective_keys": [
+        "obj_aggregates"
+      ]
+    },
+    {
+      "key": "ev_group_by",
+      "skill_name": "group by",
+      "evidence_type": "write_query",
+      "rubric": "Writes a grouped summary with one grouping column.",
+      "pass_criteria": "Returns one row per group with a valid aggregate.",
+      "objective_keys": [
+        "obj_group_by"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "key": "asset_table_model_glossary",
+      "asset_type": "glossary_note",
+      "title": "Rows and columns glossary",
+      "skill_names": [
+        "table model"
+      ],
+      "objective_keys": [
+        "obj_table_model"
+      ],
+      "body": "A row is one record and a column is one field in the employees table.",
+      "source_origin": "extracted",
+      "status": "draft"
+    },
+    {
+      "key": "asset_select_from_expl",
+      "asset_type": "explanation",
+      "title": "SELECT FROM walkthrough",
+      "skill_names": [
+        "select from"
+      ],
+      "objective_keys": [
+        "obj_select_from"
+      ],
+      "body": "SELECT chooses columns and FROM names the employees table.",
+      "source_origin": "extracted",
+      "status": "draft"
+    },
+    {
+      "key": "asset_where_exercise",
+      "asset_type": "exercise",
+      "title": "WHERE filtering exercise",
+      "skill_names": [
+        "where"
+      ],
+      "objective_keys": [
+        "obj_where"
+      ],
+      "body": "Write a query that filters employees hired after 2022-01-01.",
+      "source_origin": "extracted",
+      "status": "draft"
+    },
+    {
+      "key": "asset_order_by_example",
+      "asset_type": "worked_example",
+      "title": "ORDER BY salary example",
+      "skill_names": [
+        "order by"
+      ],
+      "objective_keys": [
+        "obj_order_by"
+      ],
+      "body": "SELECT name, salary FROM employees ORDER BY salary DESC;",
+      "source_origin": "extracted",
+      "status": "draft"
+    },
+    {
+      "key": "asset_limit_expl",
+      "asset_type": "explanation",
+      "title": "LIMIT basics",
+      "skill_names": [
+        "limit"
+      ],
+      "objective_keys": [
+        "obj_limit"
+      ],
+      "body": "LIMIT keeps the first N rows from the current result set.",
+      "source_origin": "extracted",
+      "status": "draft"
+    },
+    {
+      "key": "asset_limit_remediation",
+      "asset_type": "remediation_snippet",
+      "title": "Why LIMIT should pair with ORDER BY",
+      "skill_names": [
+        "limit",
+        "order by"
+      ],
+      "objective_keys": [
+        "obj_limit",
+        "obj_order_by"
+      ],
+      "misconception_keys": [
+        "mc_limit_without_order"
+      ],
+      "body": "Without ORDER BY, LIMIT does not guarantee which rows appear first.",
+      "source_origin": "generated",
+      "status": "draft"
+    },
+    {
+      "key": "asset_aggregates_expl",
+      "asset_type": "explanation",
+      "title": "Aggregate functions overview",
+      "skill_names": [
+        "aggregates"
+      ],
+      "objective_keys": [
+        "obj_aggregates"
+      ],
+      "body": "COUNT counts rows, SUM totals numeric values, and AVG computes a mean.",
+      "source_origin": "extracted",
+      "status": "draft"
+    }
+  ]
+}
