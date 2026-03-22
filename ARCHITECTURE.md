@@ -21,7 +21,8 @@ raw sources
   -> clarify.generate_questions
   -> update.apply_oracle_answers
   -> export.bundle
-  -> eval.compare_to_gold
+  -> eval.no_gold_primary
+  -> eval.compare_to_gold (optional reference mode)
 ```
 
 ## Pipeline stages
@@ -180,9 +181,9 @@ raw sources
 - `src.eval.report`
 
 **Responsibility**
-- compare draft and final artifacts against gold
-- compute coverage, node/edge overlap, issue closure, and ablation recovery signals
-- produce a compact evaluation report
+- compute primary no-gold working-system evaluation
+- optionally compare draft and final artifacts against gold in reference mode
+- produce a compact evaluation report that separates primary vs reference logic
 
 **Outputs**
 - `eval_report.json`
@@ -261,7 +262,7 @@ Each stage writes both artifacts and trace metadata.
 - `profiles.json`
 - `critique_final.json`
 - `trace.json`
-- `export_summary.yaml`
+- `export_summary.json`
 - `eval_report.json`
 
 ## Stable ID strategy

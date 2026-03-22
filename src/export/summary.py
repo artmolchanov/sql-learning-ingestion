@@ -5,12 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from src.critique.deterministic import OUT_OF_SCOPE_TERMS
-from src.graph.integrity import (
-    check_coverage,
-    check_referential_integrity,
-    detect_prerequisite_cycles,
-    validate_graph_artifacts,
-)
+from src.graph.integrity import validate_graph_artifacts
 from src.models.assets import AssetsArtifact
 from src.models.critique import CritiqueArtifact
 from src.models.graph import GraphArtifact, LearnerGoalProfile
@@ -132,6 +127,7 @@ def compute_stage_metrics(
             + len(assets.assets)
         ),
         "edge_count": len(graph.prerequisite_edges),
+        "issue_count": len(critique.issues) if critique is not None else 0,
         "skill_count": skill_count,
         "objective_count": objective_count,
         "misconception_count": len(graph.misconceptions),
@@ -149,79 +145,55 @@ def compute_stage_metrics(
 
 def build_export_summary(
     run_dir: str | Path,
-    *,
-    bundle_valid: bool,
-    launchable: bool,
-    launch_blockers: list[str],
+    evaluation: dict[str, Any],
+    reference_eval: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     run_path = Path(run_dir)
     graph, assets, critique, _ = load_final_artifacts(run_path)
     file_presence = {name: (run_path / name).exists() for name in EXPORT_REQUIRED_FILES}
+    release_checklist = evaluation["release_checklist"]
 
-    return {
+    payload = {
         "run_id": run_path.name,
         "domain_id": graph.domain_id,
-        "bundle_valid": bundle_valid,
-        "launchable": launchable,
-        "launch_blockers": launch_blockers,
+        "bundle_valid": release_checklist["bundle_valid"],
+        "launchable": release_checklist["launchable"],
+        "launch_blockers": release_checklist["launch_blockers"],
+        "gate_status": release_checklist["gate_status"],
+        "gate_pass": release_checklist["gate_pass"],
+        "pedagogical_review_needed": release_checklist["pedagogical_review_needed"],
         "files": file_presence,
         "metrics": compute_stage_metrics(graph, assets, critique),
+        "critical_coverage": evaluation["metrics"]["critical_coverage"],
+        "unsupported_high_confidence_additions": evaluation["metrics"]["supporting_leaf_metrics"][
+            "UnsupportedHighConfidenceAdditionRate"
+        ],
+        "iws": evaluation["iws"],
     }
+    if reference_eval is not None:
+        payload["reference_summary"] = {
+            "weak_gold": reference_eval.get("weak_gold"),
+            "final_stage": reference_eval.get("stages", {}).get("final"),
+        }
+    return payload
 
 
 def build_release_checklist(
     run_dir: str | Path,
     *,
-    export_completeness_score: float,
-    critical_objective_recall: float | None = None,
-    critical_misconception_recall: float | None = None,
+    required_items_path: str | Path | None = None,
+    thresholds_path: str | Path | None = None,
+    compare_run_dir: str | Path | None = None,
 ) -> dict[str, Any]:
-    run_path = Path(run_dir)
-    missing_files = [name for name in FINAL_REQUIRED_FILES if not (run_path / name).exists()]
-    schema_valid = False
-    referential_integrity_valid = False
-    no_illegal_cycles = False
-    blocking_issue_count = 0
-    unresolved_warning_count = 0
-    launch_blockers: list[str] = []
+    from src.eval.no_gold_eval import evaluate_no_gold_run
 
-    if not missing_files:
-        graph, assets, critique, _ = load_final_artifacts(run_path)
-        schema_valid = True
-        referential_issues = check_referential_integrity(graph, assets)
-        cycle_issues = detect_prerequisite_cycles(graph)
-        referential_integrity_valid = not referential_issues
-        no_illegal_cycles = not cycle_issues
-        blocking_issue_count, unresolved_warning_count = _unresolved_issue_counts(critique)
-
-        if not referential_integrity_valid:
-            launch_blockers.append("referential_integrity_failure")
-        if not no_illegal_cycles:
-            launch_blockers.append("prerequisite_cycle")
-        if blocking_issue_count > 0:
-            launch_blockers.append("unresolved_blocking_issues")
-        if _out_of_scope_skill_ids(graph):
-            launch_blockers.append("out_of_scope_final_skills")
-    else:
-        launch_blockers.extend(f"missing_file:{name}" for name in missing_files)
-
-    bundle_valid = not missing_files and schema_valid and referential_integrity_valid and no_illegal_cycles
-    launchable = bundle_valid and not launch_blockers
-
-    return {
-        "run_id": run_path.name,
-        "bundle_valid": bundle_valid,
-        "launchable": launchable,
-        "schema_valid": schema_valid and not missing_files,
-        "referential_integrity_valid": referential_integrity_valid,
-        "no_illegal_cycles": no_illegal_cycles,
-        "critical_objective_recall": critical_objective_recall,
-        "critical_misconception_recall": critical_misconception_recall,
-        "blocking_issue_count": blocking_issue_count,
-        "unresolved_warning_count": unresolved_warning_count,
-        "export_completeness_score": export_completeness_score,
-        "launch_blockers": launch_blockers,
-    }
+    evaluation = evaluate_no_gold_run(
+        run_dir,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        compare_run_dir=compare_run_dir,
+    )
+    return evaluation["release_checklist"]
 
 
 def export_completeness_score(run_dir: str | Path, required_files: list[str] | None = None) -> float:
@@ -272,9 +244,7 @@ def _safe_ratio(numerator: int, denominator: int) -> float:
 def _unresolved_issue_counts(critique: CritiqueArtifact | None) -> tuple[int, int]:
     if critique is None:
         return 0, 0
-    unresolved = [
-        issue for issue in critique.issues if issue.status not in RESOLVED_ISSUE_STATUSES
-    ]
+    unresolved = [issue for issue in critique.issues if issue.status not in RESOLVED_ISSUE_STATUSES]
     blocking_count = len([issue for issue in unresolved if issue.severity == "high"])
     warning_count = len([issue for issue in unresolved if issue.severity != "high"])
     return blocking_count, warning_count

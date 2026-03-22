@@ -6,22 +6,30 @@ from pathlib import Path
 import typer
 
 from src.export.bundle import build_export_bundle
-from src.export.summary import build_release_checklist, export_completeness_score
+from src.export.summary import build_release_checklist
 
 
 app = typer.Typer(add_completion=False)
 
 
-def validate_bundle(run_dir: str | Path) -> dict:
+def validate_bundle(
+    run_dir: str | Path,
+    *,
+    required_items_path: str | Path | None = None,
+    thresholds_path: str | Path | None = None,
+) -> dict:
     run_path = Path(run_dir)
     try:
-        build_export_bundle(run_path)
+        build_export_bundle(
+            run_path, required_items_path=required_items_path, thresholds_path=thresholds_path
+        )
     except Exception:
         pass
 
     checklist = build_release_checklist(
         run_path,
-        export_completeness_score=export_completeness_score(run_path),
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
     )
     checklist_path = run_path / "release_checklist.json"
     checklist_path.write_text(json.dumps(checklist, indent=2), encoding="utf-8")
@@ -29,13 +37,26 @@ def validate_bundle(run_dir: str | Path) -> dict:
 
 
 @app.command()
-def main(run_dir: Path = typer.Option(..., "--run-dir")) -> None:
-    checklist = validate_bundle(run_dir)
+def main(
+    run_dir: Path = typer.Option(..., "--run-dir"),
+    required_items_path: Path | None = typer.Option(None, "--required-items-path"),
+    thresholds_path: Path | None = typer.Option(None, "--thresholds-path"),
+) -> None:
+    checklist = validate_bundle(
+        run_dir, required_items_path=required_items_path, thresholds_path=thresholds_path
+    )
+    exit_code = 0
+    if not checklist["bundle_valid"]:
+        exit_code = 2
+    elif not checklist["launchable"]:
+        exit_code = 1
     typer.echo(
         json.dumps(
             {
                 "bundle_valid": checklist["bundle_valid"],
                 "launchable": checklist["launchable"],
+                "gate_status": checklist["gate_status"],
+                "gate_missing_checks": checklist["gate_missing_checks"],
                 "note": (
                     "launchable=false indicates final-stage blockers and does not necessarily imply bundle corruption."
                 ),
@@ -43,8 +64,8 @@ def main(run_dir: Path = typer.Option(..., "--run-dir")) -> None:
             indent=2,
         )
     )
-    if not checklist["bundle_valid"] or not checklist["launchable"]:
-        raise typer.Exit(code=1)
+    if exit_code:
+        raise typer.Exit(code=exit_code)
 
 
 if __name__ == "__main__":

@@ -81,12 +81,7 @@ def compare_run_to_gold(run_dir: str | Path, gold_dir: str | Path) -> dict[str, 
             ),
         }
 
-    release_checklist = build_release_checklist(
-        run_path,
-        export_completeness_score=export_completeness_score(run_path),
-        critical_objective_recall=_stage_metric(stages, "final", "critical_objective_recall"),
-        critical_misconception_recall=_stage_metric(stages, "final", "critical_misconception_recall"),
-    )
+    release_checklist = build_release_checklist(run_path)
     ablation_recovery = _ablation_recovery_summary(stages)
     deltas = _stage_deltas(stages)
 

@@ -2,38 +2,35 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from src.eval.no_gold_eval import evaluate_no_gold_run
 from src.export.summary import (
     build_export_summary,
     build_profiles_payload,
     build_release_checklist,
-    export_completeness_score,
     load_final_artifacts,
     write_json,
 )
 from src.models.export import ExportArtifact
 
 
-def build_export_bundle(run_dir: str | Path) -> dict:
+def build_export_bundle(
+    run_dir: str | Path,
+    *,
+    required_items_path: str | Path | None = None,
+    thresholds_path: str | Path | None = None,
+) -> dict:
     run_path = Path(run_dir)
     graph, _, _, _ = load_final_artifacts(run_path)
 
     profiles_payload = build_profiles_payload(graph)
     profiles_path = write_json(run_path / "profiles.json", profiles_payload)
 
-    provisional_score = export_completeness_score(run_path)
-    provisional_checklist = build_release_checklist(
-        run_path,
-        export_completeness_score=provisional_score,
+    evaluation = evaluate_no_gold_run(
+        run_path, required_items_path=required_items_path, thresholds_path=thresholds_path
     )
-    summary_payload = build_export_summary(
-        run_path,
-        bundle_valid=provisional_checklist["bundle_valid"],
-        launchable=provisional_checklist["launchable"],
-        launch_blockers=provisional_checklist["launch_blockers"],
-    )
+    summary_payload = build_export_summary(run_path, evaluation)
     summary_path = write_json(run_path / "export_summary.json", summary_payload)
 
-    final_score = export_completeness_score(run_path)
     manifest = ExportArtifact.model_validate_and_schema(
         {
             "export_id": f"export_{run_path.name.removeprefix('run_')}",
@@ -53,17 +50,13 @@ def build_export_bundle(run_dir: str | Path) -> dict:
     )
     manifest_path = write_json(run_path / "export_bundle.json", manifest.model_dump())
 
+    final_evaluation = evaluate_no_gold_run(
+        run_path, required_items_path=required_items_path, thresholds_path=thresholds_path
+    )
     final_checklist = build_release_checklist(
-        run_path,
-        export_completeness_score=final_score,
+        run_path, required_items_path=required_items_path, thresholds_path=thresholds_path
     )
-    final_summary_payload = build_export_summary(
-        run_path,
-        bundle_valid=final_checklist["bundle_valid"],
-        launchable=final_checklist["launchable"],
-        launch_blockers=final_checklist["launch_blockers"],
-    )
-    write_json(summary_path, final_summary_payload)
+    write_json(summary_path, build_export_summary(run_path, final_evaluation))
 
     return {
         "profiles_path": profiles_path.name,

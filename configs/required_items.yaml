@@ -1,0 +1,55 @@
+domain_id: sql_single_table_v0
+version: 0.1.0
+required_objective_slots:
+  - slot_id: req_obj_table_model
+    skill_id: sql_table_model
+  - slot_id: req_obj_select_from
+    skill_id: sql_select_from
+  - slot_id: req_obj_where
+    skill_id: sql_where
+  - slot_id: req_obj_order_by
+    skill_id: sql_order_by
+  - slot_id: req_obj_limit
+    skill_id: sql_limit
+  - slot_id: req_obj_aggregates
+    skill_id: sql_aggregates
+  - slot_id: req_obj_group_by
+    skill_id: sql_group_by
+required_misconception_families:
+  - family_id: req_mc_where_execution_order
+    skill_id: sql_where
+    label_markers:
+      - displayed rows only
+      - runs after the result
+  - family_id: req_mc_limit_without_order
+    skill_id: sql_limit
+    label_markers:
+      - limit alone is stable ordering
+      - limit without order by
+  - family_id: req_mc_group_by_output
+    skill_id: sql_group_by
+    label_markers:
+      - group by can select any extra column
+      - non-grouped
+required_mastery_evidence_slots:
+  - slot_id: req_ev_table_model
+    skill_id: sql_table_model
+    evidence_type: interpret_result
+  - slot_id: req_ev_select_from
+    skill_id: sql_select_from
+    evidence_type: write_query
+  - slot_id: req_ev_where
+    skill_id: sql_where
+    evidence_type: write_query
+  - slot_id: req_ev_order_by
+    skill_id: sql_order_by
+    evidence_type: write_query
+  - slot_id: req_ev_limit
+    skill_id: sql_limit
+    evidence_type: write_query
+  - slot_id: req_ev_aggregates
+    skill_id: sql_aggregates
+    evidence_type: write_query
+  - slot_id: req_ev_group_by
+    skill_id: sql_group_by
+    evidence_type: write_query

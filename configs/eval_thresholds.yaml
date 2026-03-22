@@ -1,0 +1,7 @@
+structural_integrity_pass_rate_min: 1.0
+critical_coverage_score_min: 1.0
+unsupported_high_confidence_addition_rate_max: 0.1
+export_completeness_score_min: 1.0
+working_prototype_iws_min: 0.75
+promising_iws_min: 0.60
+baseline_human_touch_time_per_run: 30.0

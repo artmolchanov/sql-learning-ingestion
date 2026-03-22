@@ -7,10 +7,12 @@ from typing import Any
 import typer
 
 from src.eval.compare import compare_run_to_gold
+from src.eval.no_gold_eval import evaluate_no_gold_run
 from src.eval.report import write_eval_report
 from src.export.bundle import build_export_bundle
 from src.export.mermaid import render_mermaid_skill_graph
-from src.export.summary import build_release_checklist, export_completeness_score
+from src.export.summary import build_export_summary, build_release_checklist
+from src.export.summary import write_json
 from src.export.visual_graph import build_visual_graph_payload
 from src.models.assets import AssetsArtifact
 from src.models.critique import CritiqueArtifact
@@ -26,19 +28,37 @@ STAGE_FILES = {
 }
 
 
-def eval_run(run_dir: str | Path, gold_dir: str | Path) -> dict[str, Any]:
+def eval_run(
+    run_dir: str | Path,
+    gold_dir: str | Path | None = None,
+    compare_run_dir: str | Path | None = None,
+    required_items_path: str | Path | None = None,
+    thresholds_path: str | Path | None = None,
+) -> dict[str, Any]:
     run_path = Path(run_dir)
-    build_export_bundle(run_path)
+    build_export_bundle(run_path, required_items_path=required_items_path, thresholds_path=thresholds_path)
 
-    report = compare_run_to_gold(run_path, gold_dir)
+    primary_eval = evaluate_no_gold_run(
+        run_path,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        compare_run_dir=compare_run_dir,
+    )
+    reference_eval = compare_run_to_gold(run_path, gold_dir) if gold_dir is not None else None
+    report = {
+        "run_id": run_path.name,
+        "evaluation_mode": "no_gold_primary",
+        "primary_eval": primary_eval,
+        "reference_eval": reference_eval,
+    }
     release_checklist = build_release_checklist(
         run_path,
-        export_completeness_score=export_completeness_score(run_path),
-        critical_objective_recall=report["release_checklist"]["critical_objective_recall"],
-        critical_misconception_recall=report["release_checklist"]["critical_misconception_recall"],
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        compare_run_dir=compare_run_dir,
     )
-    report["release_checklist"] = release_checklist
     (run_path / "release_checklist.json").write_text(json.dumps(release_checklist, indent=2), encoding="utf-8")
+    write_json(run_path / "export_summary.json", build_export_summary(run_path, primary_eval, reference_eval))
 
     visual_paths = _write_visual_exports(run_path, release_checklist)
     report_paths = write_eval_report(run_path, report)
@@ -83,9 +103,18 @@ def _read_json(path: Path) -> dict[str, Any]:
 @app.command()
 def main(
     run_dir: Path = typer.Option(..., "--run-dir"),
-    gold_dir: Path = typer.Option(..., "--gold-dir"),
+    gold_dir: Path | None = typer.Option(None, "--gold-dir"),
+    compare_run_dir: Path | None = typer.Option(None, "--compare-run-dir"),
+    required_items_path: Path | None = typer.Option(None, "--required-items-path"),
+    thresholds_path: Path | None = typer.Option(None, "--thresholds-path"),
 ) -> None:
-    outputs = eval_run(run_dir, gold_dir)
+    outputs = eval_run(
+        run_dir,
+        gold_dir,
+        compare_run_dir=compare_run_dir,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+    )
     typer.echo(json.dumps(outputs, indent=2))
 
 

@@ -15,54 +15,95 @@ def write_eval_report(run_dir: str | Path, report: dict[str, Any]) -> dict[str, 
 
 
 def render_eval_markdown(report: dict[str, Any]) -> str:
+    primary_eval = report["primary_eval"]
+    release_checklist = primary_eval["release_checklist"]
     lines = [
         "# Eval Report",
         "",
         f"- Run: `{report['run_id']}`",
-        f"- Weak gold: `{report.get('weak_gold', False)}`",
-        f"- Launchable: `{report['release_checklist']['launchable']}`",
-        f"- Bundle valid: `{report['release_checklist']['bundle_valid']}`",
+        f"- Evaluation mode: `{report['evaluation_mode']}`",
+        f"- Launchable: `{release_checklist['launchable']}`",
+        f"- Bundle valid: `{release_checklist['bundle_valid']}`",
+        f"- Gate status: `{release_checklist['gate_status']}`",
+        f"- Pedagogical review needed: `{primary_eval['pedagogical_review_needed']}`",
+        "",
+        "## Primary No-Gold Eval",
+        "",
+        f"- Gate pass: `{primary_eval['gate']['gate_pass']}`",
+        f"- IWS: `{_fmt(primary_eval['iws']['iws_value'])}`",
+        f"- IWS mode: `{primary_eval['iws']['iws_mode']}`",
+        f"- Included leaf metrics: `{', '.join(primary_eval['iws']['included_leaf_metrics']) or 'none'}`",
+        f"- Missing leaf metrics: `{', '.join(primary_eval['iws']['missing_leaf_metrics']) or 'none'}`",
         "",
         "## Stage Metrics",
     ]
     for stage in ["draft", "repaired", "final"]:
-        payload = report["stages"].get(stage, {})
+        payload = primary_eval["stage_metrics"].get(stage, {})
         if not payload.get("available"):
             lines.extend([f"### {stage.title()}", "", "- unavailable", ""])
             continue
-        node_f1 = _fmt(payload["node_metrics"]["overall"]["f1"])
-        edge_f1 = _fmt(payload["edge_metrics"]["f1"])
-        objective_recall = _fmt(payload["critical_objective_recall"])
-        misconception_recall = _fmt(payload["critical_misconception_recall"])
+        structural = payload["structural_metrics"]
         lines.extend(
             [
                 f"### {stage.title()}",
                 "",
-                f"- Node F1: `{node_f1}`",
-                f"- Edge F1: `{edge_f1}`",
-                f"- Critical objective recall: `{objective_recall}`",
-                f"- Critical misconception recall: `{misconception_recall}`",
-                f"- Unresolved blockers: `{payload['structural_metrics']['unresolved_blocking_issues']}`",
+                f"- Node count: `{structural['node_count']}`",
+                f"- Edge count: `{structural['edge_count']}`",
+                f"- Unresolved blockers: `{structural['unresolved_blocking_issues']}`",
+                f"- Objective coverage ratio: `{_fmt(structural['objective_coverage_ratio'])}`",
                 "",
             ]
         )
 
     lines.extend(
         [
-            "## Recovery",
+            "## Release",
             "",
-            f"- Improvement detected: `{report['ablation_recovery']['improvement_detected']}`",
-            f"- Material improvement: `{report['ablation_recovery']['material_improvement']}`",
-            "",
-            "## Launch Blockers",
+            f"- Launch blockers: `{', '.join(release_checklist['launch_blockers']) or 'none'}`",
+            f"- Gate missing checks: `{', '.join(release_checklist['gate_missing_checks']) or 'none'}`",
             "",
         ]
     )
-    blockers = report["release_checklist"]["launch_blockers"]
-    if blockers:
-        lines.extend([f"- `{blocker}`" for blocker in blockers])
+    reference_eval = report.get("reference_eval")
+    if reference_eval is not None:
+        lines.extend(
+            [
+                "## Reference Eval",
+                "",
+                f"- Weak gold: `{reference_eval.get('weak_gold', False)}`",
+            ]
+        )
+        final_stage = reference_eval["stages"].get("final", {})
+        if final_stage.get("available"):
+            lines.extend(
+                [
+                    f"- Final node F1: `{_fmt(final_stage['node_metrics']['overall']['f1'])}`",
+                    f"- Final edge F1: `{_fmt(final_stage['edge_metrics']['f1'])}`",
+                    f"- Critical objective recall: `{_fmt(final_stage['critical_objective_recall'])}`",
+                    f"- Critical misconception recall: `{_fmt(final_stage['critical_misconception_recall'])}`",
+                    f"- Improvement detected: `{reference_eval['ablation_recovery']['improvement_detected']}`",
+                    f"- Material improvement: `{reference_eval['ablation_recovery']['material_improvement']}`",
+                    "",
+                ]
+            )
     else:
-        lines.append("- none")
+        lines.extend(
+            [
+                "## Reference Eval",
+                "",
+                "- unavailable",
+                "",
+            ]
+        )
+
+    lines.extend(
+        [
+            "## Metric Provenance",
+            "",
+        ]
+    )
+    for metric_name, metric in primary_eval["metrics"]["supporting_leaf_metrics"].items():
+        lines.append(f"- {metric_name}: `{metric['status']}`")
     lines.append("")
     return "\n".join(lines)
 

@@ -16,8 +16,8 @@ It does **not** build the downstream adaptive tutor/runtime. It builds the upstr
 - `critique_final.json` — critique issues and status
 - `clarification_questions.json` — oracle question pack
 - `trace.json` — run trace with stage logs and metrics
-- `export_summary.yaml` — export manifest and summary metrics
-- `eval_report.json` — comparison against gold/reference pack
+- `export_summary.json` — export summary and release-oriented metrics
+- `eval_report.json` — primary no-gold evaluation with optional reference-mode gold comparison
 
 ## What is in scope
 
@@ -78,7 +78,7 @@ Bounded single-table SQL basics only:
 8. Generate targeted clarification questions
 9. Apply oracle answers from YAML
 10. Export final bundle
-11. Compare final artifacts against `data/gold/`
+11. Evaluate as a no-gold working system, with optional comparison against `data/gold/`
 
 ## Deterministic vs model-based split
 
@@ -94,7 +94,8 @@ Bounded single-table SQL basics only:
 - export completeness
 - issue closure bookkeeping
 - bundle writing
-- gold comparison metrics (exact + normalized matching)
+- no-gold release gates and IWS bookkeeping
+- optional gold comparison metrics (exact + normalized matching)
 
 ### Model-based
 
@@ -120,7 +121,10 @@ python -m src.cli.run_ingestion   --source-pack data/raw   --out data/runs/run_0
 # run clarification loop
 python -m src.cli.run_clarification   --run-dir data/runs/run_0001   --oracle-file data/raw/oracle_hidden.yaml
 
-# compare against gold
+# validate the no-gold working bundle
+python -m src.cli.validate_bundle   --run-dir data/runs/run_0001
+
+# optional reference-mode comparison against gold
 python -m src.cli.eval_run   --run-dir data/runs/run_0001   --gold-dir data/gold
 ```
 
@@ -142,7 +146,7 @@ data/runs/run_0001/
   profiles.json
   critique_final.json
   trace.json
-  export_summary.yaml
+  export_summary.json
   eval_report.json
 ```
 

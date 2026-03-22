@@ -13,6 +13,48 @@ from tests.test_models import make_valid_assets_payload, make_valid_graph_payloa
 RUNNER = CliRunner()
 
 
+def write_no_gold_configs(config_dir: Path) -> tuple[Path, Path]:
+    config_dir.mkdir(parents=True, exist_ok=True)
+    required_items_path = config_dir / "required_items.yaml"
+    thresholds_path = config_dir / "eval_thresholds.yaml"
+    required_items_path.write_text(
+        "\n".join(
+            [
+                "domain_id: sql_single_table_v0",
+                "version: 0.1.0",
+                "required_objective_slots:",
+                "  - slot_id: req_obj_select_from",
+                "    skill_id: sql_select_from",
+                "required_misconception_families:",
+                "  - family_id: req_mc_select_star",
+                "    skill_id: sql_select_from",
+                "    label_markers:",
+                "      - select star confusion",
+                "required_mastery_evidence_slots:",
+                "  - slot_id: req_ev_select_from",
+                "    skill_id: sql_select_from",
+                "    evidence_type: write_query",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    thresholds_path.write_text(
+        "\n".join(
+            [
+                "structural_integrity_pass_rate_min: 1.0",
+                "critical_coverage_score_min: 1.0",
+                "unsupported_high_confidence_addition_rate_max: 0.0",
+                "export_completeness_score_min: 1.0",
+                "working_prototype_iws_min: 0.75",
+                "promising_iws_min: 0.60",
+                "baseline_human_touch_time_per_run: 30.0",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    return required_items_path, thresholds_path
+
+
 def write_final_run(run_dir: Path, *, blocking_issue: bool = False) -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
     graph_payload = make_valid_graph_payload()
@@ -111,3 +153,33 @@ def test_validate_bundle_cli_exits_nonzero_for_non_launchable_bundle(tmp_path: P
     assert result.exit_code == 1
     assert '"bundle_valid": true' in result.stdout
     assert '"launchable": false' in result.stdout
+
+
+def test_validate_bundle_can_launch_when_required_items_are_covered(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run_0001"
+    config_dir = tmp_path / "configs"
+    required_items_path, thresholds_path = write_no_gold_configs(config_dir)
+    write_final_run(run_dir)
+
+    build_export_bundle(
+        run_dir, required_items_path=required_items_path, thresholds_path=thresholds_path
+    )
+    checklist = validate_bundle(
+        run_dir, required_items_path=required_items_path, thresholds_path=thresholds_path
+    )
+
+    assert checklist["bundle_valid"] is True
+    assert checklist["launchable"] is True
+    assert checklist["gate_status"] == "pass"
+    assert checklist["critical_coverage"]["score"] == 1.0
+
+
+def test_validate_bundle_cli_uses_exit_code_2_for_invalid_bundle(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run_0001"
+    write_final_run(run_dir)
+    (run_dir / "trace.json").unlink()
+
+    result = RUNNER.invoke(app, ["--run-dir", str(run_dir)])
+
+    assert result.exit_code == 2
+    assert '"bundle_valid": false' in result.stdout
