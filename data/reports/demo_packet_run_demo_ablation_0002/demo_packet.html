@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Packet: run_demo_ablation_0002</title>
+  <style>
+    :root {
+      --bg: #f4f0e8;
+      --card: #fffdf8;
+      --ink: #1f2529;
+      --muted: #5c666d;
+      --line: #d8d0c2;
+      --accent: #1f5f8b;
+      --good: #2f7a4b;
+      --warn: #a56b00;
+      --bad: #9a2f2f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #efe8da 0%, var(--bg) 100%);
+      color: var(--ink);
+      font: 16px/1.55 Georgia, "Times New Roman", serif;
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+    h1, h2, h3 {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0.01em;
+      color: #20303a;
+      margin: 0 0 12px;
+    }
+    h1 { font-size: 34px; margin-bottom: 8px; }
+    h2 { font-size: 24px; margin-top: 8px; }
+    h3 { font-size: 18px; }
+    p { margin: 0 0 12px; }
+    .lede { color: var(--muted); max-width: 900px; }
+    .section { margin-top: 28px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.05);
+    }
+    .pill {
+      display: inline-block;
+      font: 12px/1.2 "Helvetica Neue", Arial, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 8px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      background: #e9e2d5;
+      color: #31414d;
+    }
+    .bad { color: var(--bad); }
+    .good { color: var(--good); }
+    .warn { color: var(--warn); }
+    ul { margin: 8px 0 0 18px; padding: 0; }
+    li { margin: 4px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.05);
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #394852;
+      background: #f8f2e8;
+    }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: Menlo, Consolas, monospace;
+      background: #f1eadf;
+      border-radius: 4px;
+      padding: 2px 4px;
+    }
+    .footer-note {
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Demo Packet: <code>run_demo_ablation_0002</code></h1>
+    <p class="lede">
+      This packet ties together the three key trust outcomes in the current SQL learning-ingestion prototype:
+      a strict trust block, a launchable demotion path, and a bounded clarification that can confirm a scoped edge
+      without pretending to recover missing node provenance.
+    </p>
+
+    <section class="section">
+      <h2>Executive Summary</h2>
+      <div class="card">
+        <p>The prototype ingests bounded SQL teaching materials, builds a structured learning graph, critiques coverage and uncertainty, applies safe repairs, asks sparse clarification questions, and exports a trust-aware result.</p>
+        <p>The central trust issue in this demo is <code>sql_limit</code>: it appears at <code>confidence=high</code> but has no direct <code>source_refs</code> and no qualifying support mark. That is why the strict scenario remains blocked.</p>
+        <p>Together, the three outcomes show: the system can refuse unsupported trust, become operationally launchable via bounded demotion, and still accept targeted clarification for a specific edge claim without overclaiming broader provenance recovery.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Scenario Cards</h2>
+      <div class="grid">
+        <article class="card">
+          <div class="pill">A. blocked_by_trust</div>
+          <h3 class="bad">Strict Trust Block</h3>
+          <p><strong>Purpose:</strong> show that structural cleanliness is not enough.</p>
+          <p><strong>Key mechanism:</strong> <code>strict_block</code> preserves unsupported <code>high</code> confidence as a blocker.</p>
+          <p><strong>Outcome:</strong> <span class="bad">not launchable</span>.</p>
+          <ul>
+            <li>Allowed: valid schema, valid references, full bounded coverage.</li>
+            <li>Not allowed: keeping <code>sql_limit</code> at <code>high</code> without source support.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="pill">B. launchable_after_demotion</div>
+          <h3 class="good">Operational Recovery</h3>
+          <p><strong>Purpose:</strong> show a bounded path to launch without fabricating provenance.</p>
+          <p><strong>Key mechanism:</strong> <code>safe_demote</code> lowers unsupported <code>high</code> confidence to <code>medium</code>.</p>
+          <p><strong>Outcome:</strong> <span class="good">launchable</span>.</p>
+          <ul>
+            <li>Allowed: demotion of overclaimed confidence.</li>
+            <li>Not allowed: converting weak support into fake provenance.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="pill">C. bounded_confirmation_for_specific_claim</div>
+          <h3 class="warn">Scoped Clarification Recovery</h3>
+          <p><strong>Purpose:</strong> show what clarification can actually recover.</p>
+          <p><strong>Key mechanism:</strong> a bounded question about <code>order_by -&gt; limit</code> passed through three simulated-human personas and deterministic validation.</p>
+          <p><strong>Outcome:</strong> mixed, by design.</p>
+          <ul>
+            <li>Allowed: <code>oracle_confirmed</code> for <code>edge_sql_order_by_to_sql_limit</code> in accepted cases.</li>
+            <li>Not allowed: treating that edge confirmation as proof of node-level provenance for <code>sql_limit</code>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Compact Comparison</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>Launchable?</th>
+            <th>Trust Status</th>
+            <th>Confidence Effect</th>
+            <th>Provenance Added?</th>
+            <th>Reviewer Takeaway</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>blocked_by_trust</code></td>
+            <td class="bad">No</td>
+            <td>Unsupported high-confidence node remains</td>
+            <td>None</td>
+            <td>No</td>
+            <td>Correctly blocked even though the graph is structurally clean</td>
+          </tr>
+          <tr>
+            <td><code>launchable_after_demotion</code></td>
+            <td class="good">Yes</td>
+            <td>Trust blocker removed by bounded demotion</td>
+            <td><code>sql_limit</code> effectively demoted to <code>medium</code></td>
+            <td>No</td>
+            <td>Operationally launchable without lying about support</td>
+          </tr>
+          <tr>
+            <td><code>bounded_confirmation_for_specific_claim</code></td>
+            <td class="warn">Mixed</td>
+            <td>Scoped claim can be trusted when specifically confirmed</td>
+            <td><code>oracle_confirmed</code> on <code>edge_sql_order_by_to_sql_limit</code> in accepted cases</td>
+            <td>No</td>
+            <td>Clarification is good for edges and scoped decisions, not for inventing node provenance</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>Trust Boundary</h2>
+      <div class="card">
+        <p><strong>What the system can recover through clarification:</strong> explicit edge direction, edge strength, depth choices, and other bounded structural decisions when the answer is in-scope, specific, and deterministically accepted.</p>
+        <p><strong>What it cannot recover:</strong> missing source provenance for a node like <code>sql_limit</code>, broad pedagogical truth from vague language, or trust upgrades that are not directly authorized by the accepted update.</p>
+        <p><strong>Why edge confirmation is not node proof:</strong> confirming <code>edge_sql_order_by_to_sql_limit</code> only says that the prerequisite relation is explicitly accepted. It does not say the <code>sql_limit</code> skill node itself is directly supported by the raw source pack.</p>
+        <p><strong>Why this is a feature, not a bug:</strong> it keeps the trust boundary legible. The system can recover bounded claims without silently converting conversational confirmation into fake provenance.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Interview-Ready Takeaways</h2>
+      <div class="card">
+        <ul>
+          <li>The prototype separates structure, support, and human judgment instead of collapsing them into one opaque confidence number.</li>
+          <li>Structural validity is necessary but not sufficient; unsupported high-confidence nodes still block release.</li>
+          <li>Clarification is tightly scoped and cannot become a hidden graph-edit control plane.</li>
+          <li><code>oracle_confirmed</code> is only granted after deterministic scope validation and bounded patch acceptance.</li>
+          <li><code>safe_demote</code> is an operational control, not a truth upgrade.</li>
+          <li>The demo shows both operational recovery and scoped trust recovery without weakening the trust rule.</li>
+          <li>The remaining <code>sql_limit</code> gap is honest, inspectable, and exactly the kind of thing a trustworthy migration layer should surface.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Source Artifact Anchors</h2>
+      <div class="card footer-note">
+        <p>Strict run: <code>/Users/marty/Documents/sql-learning-ingestion-v0/data/runs/run_demo_ablation_0002_strict</code></p>
+        <p>Safe run: <code>/Users/marty/Documents/sql-learning-ingestion-v0/data/runs/run_demo_ablation_0002_safe</code></p>
+        <p>Clarification trace: <code>/Users/marty/Documents/sql-learning-ingestion-v0/data/reports/clarification_trace_run_demo_ablation_0002_sql_limit</code></p>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

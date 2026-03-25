@@ -1,0 +1,47 @@
+{
+  "run_id": "run_demo_ablation_0002",
+  "scenarios": [
+    {
+      "scenario": "blocked_by_trust",
+      "launchable": false,
+      "trust_status": "unsupported high-confidence node remains",
+      "confidence_effect": "none",
+      "provenance_added": false,
+      "takeaway": "Correctly blocked even though the graph is structurally clean."
+    },
+    {
+      "scenario": "launchable_after_demotion",
+      "launchable": true,
+      "trust_status": "blocker removed by bounded demotion",
+      "confidence_effect": "sql_limit effectively demoted to medium",
+      "provenance_added": false,
+      "takeaway": "Operationally launchable without fabricating provenance."
+    },
+    {
+      "scenario": "bounded_confirmation_for_specific_claim",
+      "launchable": null,
+      "trust_status": "scoped claim can be trusted when specifically confirmed",
+      "confidence_effect": "oracle_confirmed on edge_sql_order_by_to_sql_limit in accepted cases",
+      "provenance_added": false,
+      "takeaway": "Clarification can confirm a bounded edge claim, not node-level source support."
+    }
+  ],
+  "persona_outcomes": [
+    {
+      "persona": "clear_sme",
+      "accepted": true,
+      "oracle_confirmed_allowed": true
+    },
+    {
+      "persona": "messy_sme",
+      "accepted": true,
+      "oracle_confirmed_allowed": true
+    },
+    {
+      "persona": "uncertain_sme",
+      "accepted": false,
+      "oracle_confirmed_allowed": false
+    }
+  ],
+  "current_maturity": "blocked by trust in strict mode, launchable after demotion in safe mode, and capable of bounded trust recovery for scoped claims only"
+}
