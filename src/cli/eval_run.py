@@ -34,15 +34,22 @@ def eval_run(
     compare_run_dir: str | Path | None = None,
     required_items_path: str | Path | None = None,
     thresholds_path: str | Path | None = None,
+    reconciliation_mode: str = "strict_block",
 ) -> dict[str, Any]:
     run_path = Path(run_dir)
-    build_export_bundle(run_path, required_items_path=required_items_path, thresholds_path=thresholds_path)
+    build_export_bundle(
+        run_path,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        reconciliation_mode=reconciliation_mode,
+    )
 
     primary_eval = evaluate_no_gold_run(
         run_path,
         required_items_path=required_items_path,
         thresholds_path=thresholds_path,
         compare_run_dir=compare_run_dir,
+        reconciliation_mode=reconciliation_mode,
     )
     reference_eval = compare_run_to_gold(run_path, gold_dir) if gold_dir is not None else None
     report = {
@@ -56,6 +63,7 @@ def eval_run(
         required_items_path=required_items_path,
         thresholds_path=thresholds_path,
         compare_run_dir=compare_run_dir,
+        reconciliation_mode=reconciliation_mode,
     )
     (run_path / "release_checklist.json").write_text(json.dumps(release_checklist, indent=2), encoding="utf-8")
     write_json(run_path / "export_summary.json", build_export_summary(run_path, primary_eval, reference_eval))
@@ -107,6 +115,7 @@ def main(
     compare_run_dir: Path | None = typer.Option(None, "--compare-run-dir"),
     required_items_path: Path | None = typer.Option(None, "--required-items-path"),
     thresholds_path: Path | None = typer.Option(None, "--thresholds-path"),
+    reconciliation_mode: str = typer.Option("strict_block", "--reconciliation-mode"),
 ) -> None:
     outputs = eval_run(
         run_dir,
@@ -114,6 +123,7 @@ def main(
         compare_run_dir=compare_run_dir,
         required_items_path=required_items_path,
         thresholds_path=thresholds_path,
+        reconciliation_mode=reconciliation_mode,
     )
     typer.echo(json.dumps(outputs, indent=2))
 

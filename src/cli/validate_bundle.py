@@ -17,11 +17,15 @@ def validate_bundle(
     *,
     required_items_path: str | Path | None = None,
     thresholds_path: str | Path | None = None,
+    reconciliation_mode: str = "strict_block",
 ) -> dict:
     run_path = Path(run_dir)
     try:
         build_export_bundle(
-            run_path, required_items_path=required_items_path, thresholds_path=thresholds_path
+            run_path,
+            required_items_path=required_items_path,
+            thresholds_path=thresholds_path,
+            reconciliation_mode=reconciliation_mode,
         )
     except Exception:
         pass
@@ -30,6 +34,7 @@ def validate_bundle(
         run_path,
         required_items_path=required_items_path,
         thresholds_path=thresholds_path,
+        reconciliation_mode=reconciliation_mode,
     )
     checklist_path = run_path / "release_checklist.json"
     checklist_path.write_text(json.dumps(checklist, indent=2), encoding="utf-8")
@@ -41,9 +46,13 @@ def main(
     run_dir: Path = typer.Option(..., "--run-dir"),
     required_items_path: Path | None = typer.Option(None, "--required-items-path"),
     thresholds_path: Path | None = typer.Option(None, "--thresholds-path"),
+    reconciliation_mode: str = typer.Option("strict_block", "--reconciliation-mode"),
 ) -> None:
     checklist = validate_bundle(
-        run_dir, required_items_path=required_items_path, thresholds_path=thresholds_path
+        run_dir,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        reconciliation_mode=reconciliation_mode,
     )
     exit_code = 0
     if not checklist["bundle_valid"]:
@@ -57,6 +66,7 @@ def main(
                 "launchable": checklist["launchable"],
                 "gate_status": checklist["gate_status"],
                 "gate_missing_checks": checklist["gate_missing_checks"],
+                "reconciliation_mode": reconciliation_mode,
                 "note": (
                     "launchable=false indicates final-stage blockers and does not necessarily imply bundle corruption."
                 ),
