@@ -1,0 +1,31 @@
+{
+  "run_id": "run_demo_ablation_0002",
+  "report_type": "process_walkthrough_v2",
+  "selected_question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+  "used_explanatory_replay": true,
+  "replay_label": "explanatory replay based on the same bounded question and acceptance rules",
+  "persona_outcomes": [
+    {
+      "persona": "clear_sme",
+      "accepted": true,
+      "oracle_confirmed_allowed": true,
+      "graph_effect": "bounded edge confirmation"
+    },
+    {
+      "persona": "messy_sme",
+      "accepted": true,
+      "oracle_confirmed_allowed": true,
+      "graph_effect": "bounded edge confirmation"
+    },
+    {
+      "persona": "uncertain_sme",
+      "accepted": false,
+      "oracle_confirmed_allowed": false,
+      "graph_effect": "no patch"
+    }
+  ],
+  "running_example_objects": [
+    "sql_limit",
+    "edge_sql_order_by_to_sql_limit"
+  ]
+}

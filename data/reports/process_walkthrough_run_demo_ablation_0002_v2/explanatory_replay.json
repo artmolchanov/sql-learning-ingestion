@@ -1,0 +1,129 @@
+{
+  "run_id": "run_demo_ablation_0002",
+  "selected_question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+  "label": "explanatory replay based on the same bounded question and acceptance rules",
+  "results": [
+    {
+      "persona": "clear_sme",
+      "replay_label": "explanatory replay based on the same bounded question and acceptance rules",
+      "question": "Should skill 'order by', skill 'limit' have an explicit prerequisite relation in v0? If yes, confirm the direction and strength.",
+      "raw_answer": "Yes \u2014 add a hard prerequisite: sql_limit should require sql_order_by (sql_limit -> sql_order_by). Bounded v0 decision: make this a hard prerequisite because LIMIT examples in v0 must pair with ORDER BY",
+      "snippets": [
+        "Yes \u2014 add a hard prerequisite: sql_limit should require sql_order_by (sql_limit -> sql_order_by).",
+        "Bounded v0 decision: make this a hard prerequisite because LIMIT examples in v0 must pair with ORDER BY"
+      ],
+      "interpreted_proposal": {
+        "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+        "question_type": "missing_prereq",
+        "specific_enough": true,
+        "follow_up_needed": false,
+        "follow_up_reason": null,
+        "ambiguity_remaining": false,
+        "confidence": "medium",
+        "notes": "Fallback parser extracted a prerequisite confirmation.",
+        "candidate_answer": {
+          "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+          "answer": "Yes \u2014 add a hard prerequisite: sql_limit should require sql_order_by (sql_limit -> sql_order_by). Bounded v0 decision: make this a hard prerequisite because LIMIT examples in v0 must pair with ORDER BY",
+          "updates": {
+            "action": "ensure",
+            "from_skill_id": "sql_order_by",
+            "to_skill_id": "sql_limit",
+            "relation_type": "hard_prereq",
+            "rationale": "Yes \u2014 add a hard prerequisite: sql_limit should require sql_order_by (sql_limit -> sql_order_by). Bounded v0 decision: make this a hard prerequisite because LIMIT examples in v0 must pair with ORDER B"
+          },
+          "target_object_ids": [
+            "sql_order_by",
+            "sql_limit"
+          ]
+        }
+      },
+      "validation": {
+        "accepted": true,
+        "oracle_confirmed_allowed": true,
+        "reason": "Interpreted proposal is in-scope, specific, and schema-valid for deterministic update."
+      }
+    },
+    {
+      "persona": "messy_sme",
+      "replay_label": "explanatory replay based on the same bounded question and acceptance rules",
+      "question": "Should skill 'order by', skill 'limit' have an explicit prerequisite relation in v0? If yes, confirm the direction and strength.",
+      "raw_answer": "Hm \u2014 yeah, I\u2019d say make ORDER BY a prerequisite for LIMIT in v0, with ORDER BY -> LIMIT, but mark it as a soft prerequisite. It\u2019s mostly a pedagogical choice: LIMIT",
+      "snippets": [
+        "Hm \u2014 yeah, I\u2019d say make ORDER BY a prerequisite for LIMIT in v0, with ORDER BY -> LIMIT, but mark it as a soft prerequisite.",
+        "It\u2019s mostly a pedagogical choice: LIMIT"
+      ],
+      "interpreted_proposal": {
+        "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+        "question_type": "missing_prereq",
+        "specific_enough": true,
+        "follow_up_needed": false,
+        "follow_up_reason": null,
+        "ambiguity_remaining": false,
+        "confidence": "medium",
+        "notes": "Fallback parser extracted a prerequisite confirmation.",
+        "candidate_answer": {
+          "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+          "answer": "Hm \u2014 yeah, I\u2019d say make ORDER BY a prerequisite for LIMIT in v0, with ORDER BY -> LIMIT, but mark it as a soft prerequisite. It\u2019s mostly a pedagogical choice: LIMIT",
+          "updates": {
+            "action": "ensure",
+            "from_skill_id": "sql_order_by",
+            "to_skill_id": "sql_limit",
+            "relation_type": "soft_prereq",
+            "rationale": "Hm \u2014 yeah, I\u2019d say make ORDER BY a prerequisite for LIMIT in v0, with ORDER BY -> LIMIT, but mark it as a soft prerequisite. It\u2019s mostly a pedagogical choice: LIMIT"
+          },
+          "target_object_ids": [
+            "sql_order_by",
+            "sql_limit"
+          ]
+        }
+      },
+      "validation": {
+        "accepted": true,
+        "oracle_confirmed_allowed": true,
+        "reason": "Interpreted proposal is in-scope, specific, and schema-valid for deterministic update."
+      }
+    },
+    {
+      "persona": "uncertain_sme",
+      "replay_label": "explanatory replay based on the same bounded question and acceptance rules",
+      "question": "Should skill 'order by', skill 'limit' have an explicit prerequisite relation in v0? If yes, confirm the direction and strength.",
+      "raw_answer": "Yes \u2014 add a soft prerequisite from sql_limit to sql_order_by (sql_limit should require familiarity with order by). LIMIT can work without ORDER BY but examples without ORDER BY produce unstable ordering, so it depends on whether you want to enforce stable-result examples; for an intro curriculum a soft prerequisite is appropriate.",
+      "snippets": [
+        "Yes \u2014 add a soft prerequisite from sql_limit to sql_order_by (sql_limit should require familiarity with order by).",
+        "LIMIT can work without ORDER BY but examples without ORDER BY produce unstable ordering, so it depends on whether you want to enforce stable-result examples; for an intro curriculum a soft prerequisite is appropriate."
+      ],
+      "interpreted_proposal": {
+        "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+        "question_type": "missing_prereq",
+        "specific_enough": true,
+        "follow_up_needed": false,
+        "follow_up_reason": null,
+        "ambiguity_remaining": false,
+        "confidence": "high",
+        "notes": "Limit should softly require familiarity with ORDER BY to encourage stable-result examples without blocking use.",
+        "candidate_answer": {
+          "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+          "answer": "Add a soft prerequisite",
+          "updates": {
+            "relation": "prerequisite",
+            "strength": "soft",
+            "direction": {
+              "from": "sql_limit",
+              "to": "sql_order_by"
+            },
+            "rationale": "LIMIT can function without ORDER BY but examples without ORDER BY produce unstable ordering; for an intro curriculum, require familiarity with ORDER BY softly."
+          },
+          "target_object_ids": [
+            "sql_order_by",
+            "sql_limit"
+          ]
+        }
+      },
+      "validation": {
+        "accepted": false,
+        "oracle_confirmed_allowed": false,
+        "reason": "Question cq_missing_prereq_sql_order_by_sql_limit is missing prerequisite update fields: from_skill_id, relation_type, to_skill_id."
+      }
+    }
+  ]
+}

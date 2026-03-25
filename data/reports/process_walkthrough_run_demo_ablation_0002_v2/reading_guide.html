@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reading Guide: Process Walkthrough v2</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #f7f3ec;
+      color: #1d1f1b;
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+    .panel {
+      background: #fffdf9;
+      border: 1px solid #dccdb8;
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 8px 22px rgba(60, 39, 21, 0.05);
+      margin-bottom: 18px;
+    }
+    h1, h2, h3 { line-height: 1.15; }
+    h2 { margin-top: 30px; }
+    code {
+      background: #f3eee5;
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .tip {
+      background: #f2e2cd;
+      border-left: 4px solid #9b5b2e;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <h1>Reading Guide: Process Walkthrough v2</h1>
+      <p>This guide is a companion to <code>/Users/marty/Documents/sql-learning-ingestion-v0/data/reports/process_walkthrough_run_demo_ablation_0002_v2/process_walkthrough_v2.html</code>.</p>
+      <div class="tip">Use this guide when you want to understand the report quickly or explain it clearly to someone else.</div>
+    </div>
+
+    <div class="panel">
+      <h2>A. What This Report Is For</h2>
+      <p>The main walkthrough explains one bounded run as a process: how raw material becomes a structured graph, how critique exposes uncertainty, how safe repair improves honesty without inventing truth, how clarification can recover specific claims, and how trust is evaluated at the object level.</p>
+      <p>This guide exists to make that walkthrough easier to read quickly and present clearly.</p>
+    </div>
+
+    <div class="panel">
+      <h2>B. How To Read It In 2 Minutes</h2>
+      <ol>
+        <li>Read the Executive Overview.</li>
+        <li>Read the trust section about <code>sql_limit</code> and <code>edge_sql_order_by_to_sql_limit</code>.</li>
+        <li>Jump to Graph Snapshots and compare draft vs final.</li>
+        <li>Read the Persona Comparison Table.</li>
+        <li>Read the Before / After Object Focus section.</li>
+        <li>Finish with Final Interpretation.</li>
+      </ol>
+      <p>That gives you the whole story: the graph improved, clarification helped, deterministic validation stayed in charge, and edge confirmation did not magically become node provenance.</p>
+    </div>
+
+    <div class="panel">
+      <h2>C. How To Read It In 10 Minutes</h2>
+      <ol>
+        <li>Read the Executive Overview slowly.</li>
+        <li>Read the Pipeline Timeline.</li>
+        <li>Read each Graph Snapshot.</li>
+        <li>Read Clarification Question Focus.</li>
+        <li>Read the three persona blocks in order.</li>
+        <li>Compare them in the Persona Comparison Table.</li>
+        <li>Read the object focus on <code>sql_limit</code> and <code>edge_sql_order_by_to_sql_limit</code>.</li>
+        <li>End with Final Interpretation.</li>
+      </ol>
+      <p>That longer route is the best way to understand the system boundary rather than just the outcome.</p>
+    </div>
+
+    <div class="panel">
+      <h2>D. Where To Focus Depending On What You Care About</h2>
+      <p><strong>Graph evolution:</strong> Pipeline Timeline, Graph Snapshots, Before / After Object Focus.</p>
+      <p><strong>Critique and repair:</strong> Post-Critique State, Post-Auto-Repair State, and what became explicit versus what stayed unresolved.</p>
+      <p><strong>Clarification behavior:</strong> Clarification Question Focus, persona blocks, Persona Comparison Table.</p>
+      <p><strong>Trust boundary:</strong> What “Trust” Means Here, then the two focused objects.</p>
+      <p><strong>Interview storytelling:</strong> Executive Overview, Persona Comparison Table, Final Interpretation.</p>
+    </div>
+
+    <div class="panel">
+      <h2>E. What Each Major Section Means</h2>
+      <p><strong>Executive Overview:</strong> the high-level story of the run.</p>
+      <p><strong>What “Trust” Means Here:</strong> the operational definition of trust in this prototype.</p>
+      <p><strong>Pipeline Timeline:</strong> the flow of artifacts and decisions.</p>
+      <p><strong>Graph Snapshots:</strong> concrete structural state at key moments.</p>
+      <p><strong>Clarification Question Focus:</strong> why this one question is such a strong example.</p>
+      <p><strong>Persona Blocks:</strong> how different human answer styles interact with deterministic validation.</p>
+      <p><strong>Persona Comparison Table:</strong> the compressed summary.</p>
+      <p><strong>Before / After Object Focus:</strong> the most important object-level evidence trail.</p>
+      <p><strong>Final Interpretation:</strong> the short end-state reading.</p>
+    </div>
+
+    <div class="panel">
+      <h2>F. Common Misreadings To Avoid</h2>
+      <p>Do not read accepted clarification as proof that the whole graph is now source-grounded.</p>
+      <p>Do not assume a coherent final graph means every high-confidence node is justified.</p>
+      <p>Do not treat the explanatory replay text as the exact original historical dialogue. It is explicitly labeled as a replay based on the same question and the same acceptance rules.</p>
+      <p>Do not confuse edge confirmation with node provenance. That is the most important distinction in the walkthrough.</p>
+      <p>Do not assume rejection means the answer was dumb. In this prototype, rejection usually means the answer was too loose for a bounded deterministic updater.</p>
+    </div>
+
+    <div class="panel">
+      <h2>G. How To Talk Through This Report In An Interview</h2>
+      <ol>
+        <li>Start with the system purpose: this is a bounded learning-ingestion pipeline that turns partial course material into a structured learning graph.</li>
+        <li>Show the process, not just the result: critique, repair, clarification, and trust checks are the interesting part.</li>
+        <li>Use the running example: <code>sql_limit</code> versus <code>edge_sql_order_by_to_sql_limit</code>.</li>
+        <li>State the boundary clearly: clarification can confirm the edge claim, but it does not prove node-level source provenance.</li>
+        <li>Explain why that matters: the system is designed not to overclaim, and deterministic validation stays authoritative.</li>
+        <li>End with the operational lesson: the prototype is inspectable and bounded, while still making clear where human review is needed.</li>
+      </ol>
+    </div>
+  </div>
+</body>
+</html>
