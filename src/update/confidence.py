@@ -12,7 +12,14 @@ def apply_oracle_confidence_mark(
     *,
     confidence: str = "high",
     note: str | None = None,
+    scope_validated: bool = False,
+    specific_update: bool = False,
+    deterministically_accepted: bool = False,
 ) -> dict[str, object]:
+    if not (scope_validated and specific_update and deterministically_accepted):
+        raise ValueError(
+            "oracle_confirmed confidence marks require an in-scope, specific, deterministically accepted update."
+        )
     object_type = _object_type_for_id(object_id)
     marks = graph_payload["confidence_marks"]
     before = None

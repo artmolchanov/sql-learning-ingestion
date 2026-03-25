@@ -15,6 +15,7 @@ from src.models.clarify import ClarificationArtifact
 from src.models.critique import CritiqueArtifact
 from src.models.graph import GraphArtifact
 from src.models.trace import TraceArtifact
+from src.update.confidence import apply_oracle_confidence_mark
 from src.update.patcher import apply_oracle_answers
 from tests.test_clarification import _graph_with_group_by_skills
 from tests.test_models import make_valid_assets_payload, make_valid_graph_payload
@@ -25,6 +26,13 @@ RUNNER = CliRunner()
 
 def fixed_now() -> datetime:
     return datetime(2026, 3, 21, 9, 0, 0, tzinfo=timezone.utc)
+
+
+def test_apply_oracle_confidence_mark_requires_deterministic_acceptance() -> None:
+    graph_payload = make_valid_graph_payload()
+
+    with pytest.raises(ValueError, match="deterministically accepted"):
+        apply_oracle_confidence_mark(graph_payload, "sql_select_from", confidence="high")
 
 
 def test_load_oracle_answers_rejects_unknown_question(tmp_path: Path) -> None:

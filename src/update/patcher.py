@@ -166,6 +166,9 @@ def _apply_depth_choice(answer: OracleAnswerEntry, question: ClarificationQuesti
             skill["skill_id"],
             confidence="high",
             note="Depth confirmed by oracle.",
+            scope_validated=True,
+            specific_update=True,
+            deterministically_accepted=True,
         )
         if confidence_delta["action"] in {"added", "updated"}:
             changed_ids.append(skill["skill_id"])
@@ -194,6 +197,9 @@ def _apply_prerequisite_update(answer: OracleAnswerEntry, graph_payload: dict) -
             edge["edge_id"],
             confidence="high",
             note="Prerequisite confirmed by oracle.",
+            scope_validated=True,
+            specific_update=True,
+            deterministically_accepted=True,
         )
         return [edge["edge_id"]]
 
@@ -216,6 +222,9 @@ def _apply_prerequisite_update(answer: OracleAnswerEntry, graph_payload: dict) -
         edge_id,
         confidence="high",
         note="Prerequisite confirmed by oracle.",
+        scope_validated=True,
+        specific_update=True,
+        deterministically_accepted=True,
     )
     return [edge_id]
 
@@ -258,6 +267,9 @@ def _apply_misconception_update(
             misconception_id,
             confidence=confidence,
             note="Misconception priority confirmed by oracle.",
+            scope_validated=True,
+            specific_update=True,
+            deterministically_accepted=True,
         )
         changed_ids.append(misconception_id)
         break
@@ -282,6 +294,9 @@ def _apply_missing_example_update(
                 objective_id,
                 confidence="high",
                 note="Oracle confirmed no extra example is required for v0.",
+                scope_validated=True,
+                specific_update=True,
+                deterministically_accepted=True,
             )
             changed_ids.append(objective_id)
         return changed_ids, "closed"
@@ -312,6 +327,9 @@ def _apply_missing_example_update(
             objective_id,
             confidence="high",
             note="Oracle confirmed worked example coverage.",
+            scope_validated=True,
+            specific_update=True,
+            deterministically_accepted=True,
         )
     return [asset_id], "closed"
 
