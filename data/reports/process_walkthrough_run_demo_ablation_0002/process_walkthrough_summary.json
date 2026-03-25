@@ -1,0 +1,45 @@
+{
+  "run_id": "run_demo_ablation_0002",
+  "focus_objects": [
+    "sql_limit",
+    "edge_sql_order_by_to_sql_limit"
+  ],
+  "stage_metrics": {
+    "draft": {
+      "node_count": 31,
+      "edge_count": 4,
+      "issue_count": 11,
+      "unresolved_blocking_issues": 3
+    },
+    "repaired": {
+      "node_count": 33,
+      "edge_count": 4,
+      "issue_count": 11,
+      "repaired_placeholder_count": 2
+    },
+    "final": {
+      "node_count": 33,
+      "edge_count": 7,
+      "issue_count": 11,
+      "unresolved_blocking_issues": 0
+    }
+  },
+  "persona_outcomes": [
+    {
+      "persona": "clear_sme",
+      "accepted": true,
+      "oracle_confirmed_allowed": true
+    },
+    {
+      "persona": "messy_sme",
+      "accepted": true,
+      "oracle_confirmed_allowed": true
+    },
+    {
+      "persona": "uncertain_sme",
+      "accepted": false,
+      "oracle_confirmed_allowed": false
+    }
+  ],
+  "main_point": "The process can confirm a bounded edge claim through clarification while still refusing to treat that as recovered provenance for the related node."
+}

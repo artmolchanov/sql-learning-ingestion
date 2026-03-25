@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Process Walkthrough: run_demo_ablation_0002</title>
+  <style>
+    :root {
+      --bg: #f3efe7;
+      --card: #fffdf9;
+      --ink: #1d2429;
+      --muted: #58646b;
+      --line: #d8d1c4;
+      --accent: #1f5d86;
+      --good: #2f7a4b;
+      --warn: #a06a00;
+      --bad: #9a3232;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #efe7d9 0%, var(--bg) 100%);
+      color: var(--ink);
+      font: 16px/1.55 Georgia, "Times New Roman", serif;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+    h1, h2, h3 {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0.01em;
+      color: #21333e;
+      margin: 0 0 12px;
+    }
+    h1 { font-size: 34px; margin-bottom: 10px; }
+    h2 { font-size: 24px; margin-top: 8px; }
+    h3 { font-size: 18px; }
+    p { margin: 0 0 12px; }
+    .lede { max-width: 920px; color: var(--muted); }
+    .section { margin-top: 28px; }
+    .card, .callout, table {
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.05);
+    }
+    .card {
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .timeline {
+      display: grid;
+      gap: 14px;
+    }
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 14px;
+      align-items: start;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.05);
+    }
+    .stage {
+      font: 12px/1.2 "Helvetica Neue", Arial, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: #e9efe9;
+      padding: 8px 10px;
+      border-radius: 999px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-block;
+      font: 12px/1.2 "Helvetica Neue", Arial, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 8px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      background: #ece4d7;
+      color: #31414d;
+    }
+    .good { color: var(--good); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8f2e8;
+      font: 13px/1.2 "Helvetica Neue", Arial, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #3b4952;
+    }
+    tr:last-child td { border-bottom: none; }
+    ul { margin: 8px 0 0 18px; padding: 0; }
+    li { margin: 4px 0; }
+    code {
+      font-family: Menlo, Consolas, monospace;
+      background: #f0e8dc;
+      border-radius: 4px;
+      padding: 2px 4px;
+    }
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .persona-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.05);
+    }
+    .quote {
+      border-left: 3px solid #cdbfa7;
+      padding-left: 12px;
+      color: #38454f;
+      font-style: italic;
+      margin: 10px 0 12px;
+    }
+    .callout {
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Process Walkthrough: <code>run_demo_ablation_0002</code></h1>
+    <p class="lede">
+      This report explains one bounded SQL ingestion run as a transformation process. It focuses on graph evolution,
+      critique, clarification, the three simulated SME personas, and the trust boundary between a confirmed edge
+      and an unsupported node.
+    </p>
+
+    <section class="section">
+      <h2>1. Executive Overview</h2>
+      <div class="card">
+        <p>This run covers a single-table SQL v0 slice: table model, select/from, where, order by, limit, aggregates, and group by.</p>
+        <p>The pipeline converts partial, ablated course materials into a canonical learning graph with explicit objectives, misconceptions, evidence, assets, and prerequisites.</p>
+        <p>What matters most in this walkthrough: how the graph changes across stages, how critique makes gaps explicit, how one clarification question is replayed across three personas, and why confirming <code>edge_sql_order_by_to_sql_limit</code> does not prove source support for <code>sql_limit</code>.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>2. What “Trust” Means Here</h2>
+      <div class="callout">
+        <p>Trust here is not “believing the LLM.” It is whether the system is justified in keeping an object or claim at a given confidence level based on direct support, bounded confirmation, and deterministic validation.</p>
+        <p><code>sql_limit</code> is the key example: it is present at <code>confidence=high</code> in the graph, but it has no direct <code>source_refs</code>. That is why strict interpretation still blocks launch.</p>
+        <p><code>edge_sql_order_by_to_sql_limit</code> is the contrasting example: it can be explicitly confirmed as a scoped structural claim. That is not the same as proving the <code>sql_limit</code> node itself has source provenance.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>3. Pipeline Timeline</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="stage">Ingest</div>
+          <div>
+            <p><strong>Purpose:</strong> load the bounded raw pack into a deterministic run directory.</p>
+            <p><strong>Main input:</strong> <code>source_manifest.yaml</code> plus 6 raw files.</p>
+            <p><strong>Main output:</strong> normalized chunks and run metadata.</p>
+            <p><strong>Example:</strong> the run records <code>source_count=6</code> and <code>chunk_count=6</code>.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="stage">Draft Graph</div>
+          <div>
+            <p><strong>Purpose:</strong> build the initial structured graph.</p>
+            <p><strong>Main input:</strong> normalized content plus bounded candidate bundle.</p>
+            <p><strong>Main output:</strong> <code>graph_draft.json</code> and <code>assets_draft.json</code>.</p>
+            <p><strong>Example:</strong> <code>sql_limit</code> exists, but <code>edge_sql_order_by_to_sql_limit</code> does not yet.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="stage">Critique</div>
+          <div>
+            <p><strong>Purpose:</strong> surface coverage, uncertainty, and missing structure.</p>
+            <p><strong>Main input:</strong> draft graph plus assets.</p>
+            <p><strong>Main output:</strong> <code>critique.json</code> with 11 issues.</p>
+            <p><strong>Example:</strong> <code>crit_010</code> flags a missing prerequisite between <code>sql_order_by</code> and <code>sql_limit</code>.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="stage">Auto-repair</div>
+          <div>
+            <p><strong>Purpose:</strong> apply safe low-risk fixes only.</p>
+            <p><strong>Main input:</strong> draft graph plus critique.</p>
+            <p><strong>Main output:</strong> repaired graph/assets and <code>repair_log.json</code>.</p>
+            <p><strong>Example:</strong> a low-confidence warning mark is added to <code>sql_limit</code>; two stub assets are created for <code>group_by</code>.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="stage">Clarify</div>
+          <div>
+            <p><strong>Purpose:</strong> compress unresolved issues into a small question set.</p>
+            <p><strong>Main input:</strong> repaired graph plus critique.</p>
+            <p><strong>Main output:</strong> <code>clarification_questions.json</code> with 4 questions.</p>
+            <p><strong>Example:</strong> <code>cq_missing_prereq_sql_order_by_sql_limit</code> asks whether <code>order by</code> should precede <code>limit</code>.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="stage">SME Replay</div>
+          <div>
+            <p><strong>Purpose:</strong> replay one clarification question through three simulated personas.</p>
+            <p><strong>Main input:</strong> the existing question and bounded graph context.</p>
+            <p><strong>Main output:</strong> the clarification trace report.</p>
+            <p><strong>Example:</strong> <code>clear_sme</code> and <code>messy_sme</code> produce acceptable edge confirmations; <code>uncertain_sme</code> does not.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="stage">Validate</div>
+          <div>
+            <p><strong>Purpose:</strong> keep deterministic code authoritative.</p>
+            <p><strong>Main input:</strong> interpreted proposal plus question scope.</p>
+            <p><strong>Main output:</strong> accepted patch or explicit rejection.</p>
+            <p><strong>Example:</strong> one persona’s answer remains too loose in structure, so it is rejected even though the text sounds plausible.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="stage">Final</div>
+          <div>
+            <p><strong>Purpose:</strong> persist the final graph and interpret release status.</p>
+            <p><strong>Main input:</strong> actual run updates plus reconciliation mode.</p>
+            <p><strong>Main output:</strong> final graph, final critique, and strict vs safe launch interpretation.</p>
+            <p><strong>Example:</strong> the final run adds <code>edge_sql_order_by_to_sql_limit</code>, while trust mode determines whether <code>sql_limit</code> still blocks launch.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>4. Graph Snapshots</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="pill">Draft</div>
+          <p><strong>Counts:</strong> 31 nodes, 4 edges, 11 issues.</p>
+          <p><strong>Key edges:</strong> table_model → select_from, select_from → where/order_by/aggregates.</p>
+          <p><strong>Changed objects:</strong> none yet.</p>
+          <p><strong>Unresolved:</strong> missing prerequisite issues around <code>group_by</code> and <code>limit</code>.</p>
+          <p><strong>Support note:</strong> <code>sql_limit</code> already appears at <code>high</code> with no direct support.</p>
+        </div>
+        <div class="card">
+          <div class="pill">Post-Critique</div>
+          <p><strong>Counts:</strong> graph unchanged, issue state explicit.</p>
+          <p><strong>Key issues:</strong> <code>crit_010</code>, <code>crit_004</code>, <code>crit_001</code>, <code>crit_002</code>.</p>
+          <p><strong>Changed objects:</strong> still no graph edits, but uncertainty is now named and targetable.</p>
+          <p><strong>Unresolved:</strong> 3 blocking prerequisite issues.</p>
+        </div>
+        <div class="card">
+          <div class="pill">Post-Auto-Repair</div>
+          <p><strong>Counts:</strong> 33 nodes, 4 edges, 2 repaired placeholders.</p>
+          <p><strong>Changed objects:</strong> low-confidence mark for <code>sql_limit</code>; 2 stub assets for <code>group_by</code>.</p>
+          <p><strong>Unresolved:</strong> blocking prerequisite questions still remain.</p>
+          <p><strong>Support note:</strong> repair makes weak support visible; it does not fabricate strong support.</p>
+        </div>
+        <div class="card">
+          <div class="pill">Post-Clarification</div>
+          <p><strong>Question pack:</strong> 4 questions total.</p>
+          <p><strong>Focused question:</strong> <code>cq_missing_prereq_sql_order_by_sql_limit</code>.</p>
+          <p><strong>Changed objects:</strong> none yet; this is still a decision point.</p>
+          <p><strong>Unresolved:</strong> whether the edge should exist and with what strength.</p>
+        </div>
+        <div class="card">
+          <div class="pill">Final Graph</div>
+          <p><strong>Counts:</strong> 33 nodes, 7 edges, 0 blocking issues, 6 unresolved warnings.</p>
+          <p><strong>Changed objects:</strong> 3 new prerequisite edges; <code>sql_group_by</code> depth updated.</p>
+          <p><strong>Unresolved:</strong> trust interpretation still differs because <code>sql_limit</code> remains unsupported at <code>high</code>.</p>
+          <p><strong>Support note:</strong> <code>edge_sql_order_by_to_sql_limit</code> is confirmed; <code>sql_limit</code> node provenance is still missing.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>5. Clarification Question Focus</h2>
+      <div class="callout">
+        <p><strong>Selected question:</strong> <code>cq_missing_prereq_sql_order_by_sql_limit</code></p>
+        <p><strong>Claim being resolved:</strong> should <code>sql_order_by</code> be an explicit prerequisite for <code>sql_limit</code> in v0?</p>
+        <p><strong>Why it was selected:</strong> it is the closest high-value clarification target tied directly to <code>sql_limit</code>.</p>
+        <p><strong>Why it matters for trust:</strong> it can change one edge claim, but it cannot by itself prove that the <code>sql_limit</code> skill node has direct source support.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>6. Three Simulated SME Persona Blocks</h2>
+      <div class="persona-grid">
+        <article class="persona-card">
+          <div class="pill">clear_sme</div>
+          <div class="quote">“Add a hard prerequisite: <code>sql_order_by -&gt; sql_limit</code> ...”</div>
+          <p><strong>Interpreted structured proposal:</strong> flat, specific prerequisite update.</p>
+          <p><strong>Specific enough?</strong> <span class="good">Yes</span></p>
+          <p><strong>Deterministic validation:</strong> <span class="good">Accepted</span></p>
+          <p><strong>Follow-up needed?</strong> No</p>
+          <p><strong>oracle_confirmed allowed?</strong> Yes</p>
+          <p><strong>Graph change:</strong> bounded confirmation of <code>edge_sql_order_by_to_sql_limit</code> in the replay trace.</p>
+          <p><strong>Reviewer note:</strong> good example of a clean scoped answer that the deterministic path can safely use.</p>
+        </article>
+
+        <article class="persona-card">
+          <div class="pill">messy_sme</div>
+          <div class="quote">“Add a hard prerequisite: <code>sql_order_by → sql_limit</code> ... one could make it soft, but ... hard prereq.”</div>
+          <p><strong>Interpreted structured proposal:</strong> normalized to one bounded prerequisite update.</p>
+          <p><strong>Specific enough?</strong> <span class="good">Yes</span></p>
+          <p><strong>Deterministic validation:</strong> <span class="good">Accepted</span></p>
+          <p><strong>Follow-up needed?</strong> No</p>
+          <p><strong>oracle_confirmed allowed?</strong> Yes</p>
+          <p><strong>Graph change:</strong> same edge confirmation path as the clear persona.</p>
+          <p><strong>Reviewer note:</strong> messy wording is acceptable when the scoped intent is still recoverable.</p>
+        </article>
+
+        <article class="persona-card">
+          <div class="pill">uncertain_sme</div>
+          <div class="quote">“Yes — add a hard prerequisite ... you might instead mark it soft ...”</div>
+          <p><strong>Interpreted structured proposal:</strong> directionally right, but still too loose for the bounded updater.</p>
+          <p><strong>Specific enough?</strong> <span class="warn">Interpreted as specific, but not in acceptable patch shape</span></p>
+          <p><strong>Deterministic validation:</strong> <span class="bad">Rejected</span></p>
+          <p><strong>Follow-up needed?</strong> No in the recorded replay</p>
+          <p><strong>oracle_confirmed allowed?</strong> No</p>
+          <p><strong>Graph change:</strong> none</p>
+          <p><strong>Reviewer note:</strong> plausible language still does not bypass deterministic acceptance rules.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>7. Persona Comparison Table</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Persona</th>
+            <th>Answer Style</th>
+            <th>Raw Answer Quality</th>
+            <th>Interpreted as Specific?</th>
+            <th>Accepted?</th>
+            <th>oracle_confirmed Allowed?</th>
+            <th>Graph Effect</th>
+            <th>What This Teaches Us</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>clear_sme</code></td>
+            <td>concise and direct</td>
+            <td>strong</td>
+            <td>yes</td>
+            <td class="good">yes</td>
+            <td class="good">yes</td>
+            <td>confirms <code>edge_sql_order_by_to_sql_limit</code> in replay</td>
+            <td>clean bounded answers work</td>
+          </tr>
+          <tr>
+            <td><code>messy_sme</code></td>
+            <td>informal but decisive</td>
+            <td>strong</td>
+            <td>yes</td>
+            <td class="good">yes</td>
+            <td class="good">yes</td>
+            <td>same bounded edge confirmation path</td>
+            <td>messy wording is okay if scoped intent is recoverable</td>
+          </tr>
+          <tr>
+            <td><code>uncertain_sme</code></td>
+            <td>hedged and branching</td>
+            <td>mixed</td>
+            <td>yes</td>
+            <td class="bad">no</td>
+            <td class="bad">no</td>
+            <td>no patch</td>
+            <td>plausible text is still rejected if the bounded patch shape is not tight enough</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>8. Before / After Object Focus</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="pill">Object: sql_limit</div>
+          <p><strong>First appearance:</strong> already present in the draft graph.</p>
+          <p><strong>Changes across stages:</strong> same node stays present; repair adds a low-confidence warning mark; final main run still keeps it at <code>high</code>; safe-demote later lowers it to <code>medium</code> in the effective evaluation graph.</p>
+          <p><strong>What gets confirmed:</strong> nothing about direct provenance.</p>
+          <p><strong>What remains unresolved:</strong> direct source support for the node itself.</p>
+          <p><strong>Final interpretation:</strong> this is the object that keeps the trust boundary honest.</p>
+        </div>
+        <div class="card">
+          <div class="pill">Object: edge_sql_order_by_to_sql_limit</div>
+          <p><strong>First appearance:</strong> absent in draft and repaired stages.</p>
+          <p><strong>Changes across stages:</strong> added in the final graph; carries <code>oracle_confirmed</code> in final artifacts.</p>
+          <p><strong>What gets confirmed:</strong> the relation itself.</p>
+          <p><strong>What remains unresolved:</strong> whether that edge confirmation should imply anything stronger about node provenance.</p>
+          <p><strong>Final interpretation:</strong> a valid example of bounded trust recovery for a scoped claim.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>9. Final Interpretation</h2>
+      <div class="callout">
+        <p><strong>strict_block:</strong> the graph is structurally solid but still blocked by unsupported high confidence.</p>
+        <p><strong>safe_demote:</strong> the system becomes launchable by lowering overclaimed confidence instead of inventing support.</p>
+        <p><strong>clarification:</strong> the system can recover a scoped structural claim, but not missing node provenance.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>10. Reading Guide</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>How to read this report in 2 minutes</h3>
+          <ul>
+            <li>Read the Executive Overview.</li>
+            <li>Scan the Pipeline Timeline.</li>
+            <li>Jump to the object focus on <code>sql_limit</code> and <code>edge_sql_order_by_to_sql_limit</code>.</li>
+            <li>Read the persona comparison table.</li>
+            <li>End with the short Final Interpretation.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>How to use this report in an interview walkthrough</h3>
+          <ul>
+            <li>Lead with process, not final score.</li>
+            <li>Show how critique turns ambiguity into inspectable issues.</li>
+            <li>Use <code>sql_limit</code> as the unresolved node-provenance example.</li>
+            <li>Use <code>edge_sql_order_by_to_sql_limit</code> as the bounded claim-recovery example.</li>
+            <li>Point out that two persona answers were good enough and one was not.</li>
+            <li>End by explaining why the trust boundary is deliberate system design.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
