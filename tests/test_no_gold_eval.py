@@ -68,6 +68,45 @@ def test_unsupported_high_confidence_addition_detection_is_measurable(tmp_path: 
     assert metric["numerator"] == 1
 
 
+def test_safe_demote_reconciliation_removes_unsupported_high_confidence_blocker(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run_0001"
+    config_dir = tmp_path / "configs"
+    required_items_path, thresholds_path = write_no_gold_configs(config_dir)
+    write_final_run(run_dir)
+
+    graph_payload = make_valid_graph_payload()
+    graph_payload["skill_nodes"][0].pop("source_refs", None)
+    graph_payload["confidence_marks"] = []
+    (run_dir / "graph_final.json").write_text(json.dumps(graph_payload, indent=2), encoding="utf-8")
+    build_export_bundle(
+        run_dir,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        reconciliation_mode="safe_demote",
+    )
+
+    strict_report = evaluate_no_gold_run(
+        run_dir,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        reconciliation_mode="strict_block",
+    )
+    safe_report = evaluate_no_gold_run(
+        run_dir,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        reconciliation_mode="safe_demote",
+    )
+
+    assert strict_report["release_checklist"]["launchable"] is False
+    assert "unsupported_high_confidence_additions" in strict_report["release_checklist"]["launch_blockers"]
+    assert (
+        safe_report["metrics"]["supporting_leaf_metrics"]["UnsupportedHighConfidenceAdditionRate"]["value"] == 0.0
+    )
+    assert safe_report["metrics"]["confidence_reconciliation"]["demoted_object_ids"] == ["sql_select_from"]
+    assert safe_report["release_checklist"]["launchable"] is True
+
+
 def test_eval_run_without_gold_writes_primary_report_only(tmp_path: Path) -> None:
     run_dir = tmp_path / "run_0001"
     config_dir = tmp_path / "configs"
@@ -103,3 +142,20 @@ def test_eval_run_with_gold_keeps_reference_eval_secondary(tmp_path: Path) -> No
     assert report["primary_eval"]["release_checklist"]["launchable"] is True
     assert report["reference_eval"] is not None
     assert report["reference_eval"]["stages"]["final"]["available"] is True
+
+
+def test_eval_run_writes_confidence_reconciliation_artifact(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run_0001"
+    config_dir = tmp_path / "configs"
+    required_items_path, thresholds_path = write_no_gold_configs(config_dir)
+    write_stage_run(run_dir)
+
+    outputs = eval_run(
+        run_dir,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        reconciliation_mode="safe_demote",
+    )
+
+    assert (run_dir / "confidence_reconciliation.json").exists()
+    assert outputs["release_checklist"] == "release_checklist.json"

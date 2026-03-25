@@ -20,6 +20,7 @@ from src.export.summary import compute_stage_metrics, export_completeness_score,
 from src.models.assets import AssetsArtifact
 from src.models.critique import CritiqueArtifact
 from src.models.graph import GraphArtifact
+from src.update.confidence_reconciliation import reconcile_graph_confidence
 
 
 FINAL_REQUIRED_FILES = ("graph_final.json", "assets_final.json", "critique_final.json", "trace.json")
@@ -37,6 +38,7 @@ def evaluate_no_gold_run(
     required_items_path: str | Path | None = None,
     thresholds_path: str | Path | None = None,
     compare_run_dir: str | Path | None = None,
+    reconciliation_mode: str = "strict_block",
 ) -> dict[str, Any]:
     run_path = Path(run_dir)
     required_items = load_required_items_config(required_items_path)
@@ -58,8 +60,10 @@ def evaluate_no_gold_run(
         schema_valid=schema_valid,
         export_completeness_threshold=thresholds["export_completeness_score_min"],
     )
+    reconciliation = _reconcile_confidence(graph, reconciliation_mode)
+    effective_graph = reconciliation["graph"]
     critical_coverage = evaluate_required_coverage(graph, required_items if graph is not None else required_items)
-    unsupported_high_confidence = evaluate_unsupported_high_confidence_additions(graph, assets)
+    unsupported_high_confidence = evaluate_unsupported_high_confidence_additions(effective_graph, assets)
     export_completeness = {
         "value": export_completeness_score(run_path),
         "status": "measured",
@@ -145,9 +149,10 @@ def evaluate_no_gold_run(
         structural_integrity=structural_integrity,
         critical_coverage=critical_coverage,
         unsupported_high_confidence=unsupported_high_confidence,
+        confidence_reconciliation=reconciliation["report"],
         export_completeness=export_completeness,
         critique=critique,
-        graph=graph,
+        graph=effective_graph,
         final_load_error=final_load_error,
     )
 
@@ -170,11 +175,40 @@ def evaluate_no_gold_run(
             "structural_integrity": structural_integrity,
             "critical_coverage": critical_coverage,
             "export_completeness": export_completeness,
+            "confidence_reconciliation": reconciliation["report"],
         },
         "stage_metrics": stage_metrics,
         "release_checklist": release_checklist,
         "pedagogical_review_needed": pedagogical_review_needed,
     }
+
+
+def _reconcile_confidence(graph: GraphArtifact | None, reconciliation_mode: str) -> dict[str, Any]:
+    if graph is None:
+        return {
+            "graph": None,
+            "report": {
+                "mode": reconciliation_mode,
+                "status": "unavailable",
+                "notes": "Final graph is unavailable, so confidence reconciliation did not run.",
+                "unsupported_high_confidence_count": 0,
+                "supported_high_confidence_count": 0,
+                "unsupported_high_confidence_value": 0.0,
+                "demoted_object_ids": [],
+                "supported_items": [],
+                "unsupported_items": [],
+                "effective_graph_changed": False,
+                "effective_graph_mode": "unavailable",
+            },
+        }
+
+    reconciled_graph, report = reconcile_graph_confidence(graph, mode=reconciliation_mode)
+    report["status"] = "measured"
+    report["notes"] = (
+        "Strict block preserves unsupported high-confidence items as blockers. "
+        "Safe demote lowers unsupported high confidence to medium before no-gold gate evaluation."
+    )
+    return {"graph": reconciled_graph, "report": report}
 
 
 def build_release_checklist_payload(
@@ -184,6 +218,7 @@ def build_release_checklist_payload(
     structural_integrity: dict[str, Any],
     critical_coverage: dict[str, Any],
     unsupported_high_confidence: dict[str, Any],
+    confidence_reconciliation: dict[str, Any],
     export_completeness: dict[str, Any],
     critique: CritiqueArtifact | None,
     graph: GraphArtifact | None,
@@ -261,6 +296,7 @@ def build_release_checklist_payload(
             "details": critical_coverage["details"],
         },
         "unsupported_high_confidence_additions": unsupported_high_confidence,
+        "confidence_reconciliation": confidence_reconciliation,
         "blocking_issue_count": unresolved_blocking_count,
         "unresolved_warning_count": unresolved_warning_count,
         "export_completeness_score": export_completeness["value"],
