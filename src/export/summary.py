@@ -168,6 +168,7 @@ def build_export_summary(
         "unsupported_high_confidence_additions": evaluation["metrics"]["supporting_leaf_metrics"][
             "UnsupportedHighConfidenceAdditionRate"
         ],
+        "confidence_reconciliation": evaluation["metrics"]["confidence_reconciliation"],
         "iws": evaluation["iws"],
     }
     if reference_eval is not None:
@@ -184,6 +185,7 @@ def build_release_checklist(
     required_items_path: str | Path | None = None,
     thresholds_path: str | Path | None = None,
     compare_run_dir: str | Path | None = None,
+    reconciliation_mode: str = "strict_block",
 ) -> dict[str, Any]:
     from src.eval.no_gold_eval import evaluate_no_gold_run
 
@@ -192,6 +194,7 @@ def build_release_checklist(
         required_items_path=required_items_path,
         thresholds_path=thresholds_path,
         compare_run_dir=compare_run_dir,
+        reconciliation_mode=reconciliation_mode,
     )
     return evaluation["release_checklist"]
 

@@ -109,6 +109,7 @@ def test_build_export_bundle_writes_manifest_summary_and_profiles(tmp_path: Path
     assert (run_dir / "export_bundle.json").exists()
     assert (run_dir / "export_summary.json").exists()
     assert (run_dir / "profiles.json").exists()
+    assert (run_dir / "confidence_reconciliation.json").exists()
 
     profiles_payload = json.loads((run_dir / "profiles.json").read_text(encoding="utf-8"))
     assert profiles_payload["derived"] is True
@@ -174,6 +175,38 @@ def test_validate_bundle_can_launch_when_required_items_are_covered(tmp_path: Pa
     assert checklist["critical_coverage"]["score"] == 1.0
 
 
+def test_validate_bundle_safe_demote_can_clear_unsupported_high_confidence_blocker(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run_0001"
+    config_dir = tmp_path / "configs"
+    required_items_path, thresholds_path = write_no_gold_configs(config_dir)
+    write_final_run(run_dir)
+
+    graph_payload = make_valid_graph_payload()
+    graph_payload["skill_nodes"][0].pop("source_refs", None)
+    graph_payload["confidence_marks"] = []
+    (run_dir / "graph_final.json").write_text(json.dumps(graph_payload, indent=2), encoding="utf-8")
+
+    strict_checklist = validate_bundle(
+        run_dir,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        reconciliation_mode="strict_block",
+    )
+    safe_checklist = validate_bundle(
+        run_dir,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        reconciliation_mode="safe_demote",
+    )
+
+    assert strict_checklist["launchable"] is False
+    assert "unsupported_high_confidence_additions" in strict_checklist["launch_blockers"]
+    assert safe_checklist["launchable"] is True
+    reconciliation = json.loads((run_dir / "confidence_reconciliation.json").read_text(encoding="utf-8"))
+    assert reconciliation["mode"] == "safe_demote"
+    assert reconciliation["demoted_object_ids"] == ["sql_select_from"]
+
+
 def test_validate_bundle_cli_uses_exit_code_2_for_invalid_bundle(tmp_path: Path) -> None:
     run_dir = tmp_path / "run_0001"
     write_final_run(run_dir)
@@ -183,3 +216,32 @@ def test_validate_bundle_cli_uses_exit_code_2_for_invalid_bundle(tmp_path: Path)
 
     assert result.exit_code == 2
     assert '"bundle_valid": false' in result.stdout
+
+
+def test_validate_bundle_cli_accepts_reconciliation_mode(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run_0001"
+    config_dir = tmp_path / "configs"
+    required_items_path, thresholds_path = write_no_gold_configs(config_dir)
+    write_final_run(run_dir)
+
+    graph_payload = make_valid_graph_payload()
+    graph_payload["skill_nodes"][0].pop("source_refs", None)
+    graph_payload["confidence_marks"] = []
+    (run_dir / "graph_final.json").write_text(json.dumps(graph_payload, indent=2), encoding="utf-8")
+
+    result = RUNNER.invoke(
+        app,
+        [
+            "--run-dir",
+            str(run_dir),
+            "--required-items-path",
+            str(required_items_path),
+            "--thresholds-path",
+            str(thresholds_path),
+            "--reconciliation-mode",
+            "safe_demote",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert '"reconciliation_mode": "safe_demote"' in result.stdout

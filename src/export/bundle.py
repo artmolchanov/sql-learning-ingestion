@@ -11,6 +11,7 @@ from src.export.summary import (
     write_json,
 )
 from src.models.export import ExportArtifact
+from src.update.confidence_reconciliation import write_confidence_reconciliation_artifacts
 
 
 def build_export_bundle(
@@ -18,6 +19,7 @@ def build_export_bundle(
     *,
     required_items_path: str | Path | None = None,
     thresholds_path: str | Path | None = None,
+    reconciliation_mode: str = "strict_block",
 ) -> dict:
     run_path = Path(run_dir)
     graph, _, _, _ = load_final_artifacts(run_path)
@@ -26,7 +28,13 @@ def build_export_bundle(
     profiles_path = write_json(run_path / "profiles.json", profiles_payload)
 
     evaluation = evaluate_no_gold_run(
-        run_path, required_items_path=required_items_path, thresholds_path=thresholds_path
+        run_path,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        reconciliation_mode=reconciliation_mode,
+    )
+    reconciliation_paths = write_confidence_reconciliation_artifacts(
+        run_path, evaluation["metrics"]["confidence_reconciliation"]
     )
     summary_payload = build_export_summary(run_path, evaluation)
     summary_path = write_json(run_path / "export_summary.json", summary_payload)
@@ -51,10 +59,16 @@ def build_export_bundle(
     manifest_path = write_json(run_path / "export_bundle.json", manifest.model_dump())
 
     final_evaluation = evaluate_no_gold_run(
-        run_path, required_items_path=required_items_path, thresholds_path=thresholds_path
+        run_path,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        reconciliation_mode=reconciliation_mode,
     )
     final_checklist = build_release_checklist(
-        run_path, required_items_path=required_items_path, thresholds_path=thresholds_path
+        run_path,
+        required_items_path=required_items_path,
+        thresholds_path=thresholds_path,
+        reconciliation_mode=reconciliation_mode,
     )
     write_json(summary_path, build_export_summary(run_path, final_evaluation))
 
@@ -62,6 +76,7 @@ def build_export_bundle(
         "profiles_path": profiles_path.name,
         "summary_path": summary_path.name,
         "bundle_path": manifest_path.name,
+        "confidence_reconciliation_path": reconciliation_paths["json_path"],
         "bundle_valid": final_checklist["bundle_valid"],
         "launchable": final_checklist["launchable"],
     }
