@@ -36,6 +36,14 @@ def load_oracle_answers(
     return answers
 
 
+def load_oracle_answers_payload(
+    payload: dict[str, Any], questions: ClarificationArtifact, expected_run_id: str | None = None
+) -> OracleAnswerArtifact:
+    answers = OracleAnswerArtifact.model_validate(payload)
+    _validate_answers_against_questions(answers, questions, expected_run_id or questions.run_id)
+    return answers
+
+
 def _load_payload(path: Path) -> dict[str, Any]:
     if path.suffix.lower() == ".json":
         return json.loads(path.read_text(encoding="utf-8"))
