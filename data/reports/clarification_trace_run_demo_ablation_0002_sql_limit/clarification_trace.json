@@ -1,0 +1,317 @@
+{
+  "run_id": "run_demo_ablation_0002_safe",
+  "selected_question": {
+    "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+    "question_text": "Should skill 'order by', skill 'limit' have an explicit prerequisite relation in v0? If yes, confirm the direction and strength.",
+    "selection_reason": "It is the closest high-value clarification question tied to sql_limit and tests whether confirmation can justify a bounded edge update without pretending to prove sql_limit itself.",
+    "trust_reason": "A valid answer can justify an oracle-confirmed prerequisite edge into sql_limit, but it cannot fake source support for the sql_limit skill node.",
+    "final_conclusion": "Only answers that name one explicit order_by -> limit decision survive deterministic validation. That can confirm the edge, but it does not repair sql_limit provenance."
+  },
+  "persona_results": [
+    {
+      "persona": "clear_sme",
+      "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+      "raw_answer": "Add a hard prerequisite: sql_order_by -> sql_limit. LIMIT examples in v0 should pair with ORDER BY to avoid unstable ordering; if",
+      "follow_up_needed": false,
+      "follow_up_count": 0,
+      "follow_up_prompt": null,
+      "follow_up_answer": null,
+      "interpreted_proposal": {
+        "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+        "question_type": "missing_prereq",
+        "specific_enough": true,
+        "follow_up_needed": false,
+        "follow_up_reason": null,
+        "ambiguity_remaining": false,
+        "confidence": "medium",
+        "notes": "Fallback parser extracted a prerequisite confirmation.",
+        "candidate_answer": {
+          "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+          "answer": "Add a hard prerequisite: sql_order_by -> sql_limit. LIMIT examples in v0 should pair with ORDER BY to avoid unstable ordering; if",
+          "updates": {
+            "action": "ensure",
+            "from_skill_id": "sql_order_by",
+            "to_skill_id": "sql_limit",
+            "relation_type": "hard_prereq",
+            "rationale": "Add a hard prerequisite: sql_order_by -> sql_limit. LIMIT examples in v0 should pair with ORDER BY to avoid unstable ordering; if"
+          },
+          "target_object_ids": [
+            "sql_order_by",
+            "sql_limit"
+          ]
+        }
+      },
+      "deterministic_validation": {
+        "accepted": true,
+        "oracle_confirmed_allowed": true,
+        "reason": "Interpreted proposal is in-scope, specific, and schema-valid for deterministic update.",
+        "verification": {
+          "applied": true,
+          "integrity_issues": []
+        },
+        "issue_status_after": "closed"
+      },
+      "oracle_confirmed_allowed": true,
+      "applied_update": true,
+      "applied_update_summary": "Applied oracle prerequisite update for cq_missing_prereq_sql_order_by_sql_limit.",
+      "confidence_effect": "Oracle-confirmed confidence support was added for edge_sql_order_by_to_sql_limit. This confirms the bounded edge update only; it does not add source support to sql_limit.",
+      "confidence_impact_short": "oracle_confirmed edge",
+      "answer_quality": "strong",
+      "reviewer_takeaway": "Good enough to confirm the bounded edge only.",
+      "reviewer_note": "Accepted because the answer named one explicit scoped change. Oracle-confirmed confidence support was added for edge_sql_order_by_to_sql_limit. This confirms the bounded edge update only; it does not add source support to sql_limit.",
+      "patch_log": [
+        {
+          "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+          "issue_id": "crit_010",
+          "action": "apply_prerequisite_update",
+          "rule_name": "oracle_confirm_prerequisite_relation",
+          "reason": "Add a hard prerequisite: sql_order_by -> sql_limit. LIMIT examples in v0 should pair with ORDER BY to avoid unstable ordering; if",
+          "target_object_ids": [
+            "sql_order_by",
+            "sql_limit"
+          ],
+          "changed_object_ids": [
+            "edge_sql_order_by_to_sql_limit"
+          ],
+          "issue_update": {
+            "before": {
+              "issue_id": "crit_010",
+              "issue_type": "missing_prereq",
+              "severity": "high",
+              "description": "Skill sql_limit may require prerequisite sql_order_by. LIMIT examples in v0 should pair with ORDER BY to avoid unstable result ordering.",
+              "target_object_ids": [
+                "sql_order_by",
+                "sql_limit"
+              ],
+              "proposed_action": "ask_oracle",
+              "auto_repairable": false,
+              "status": "needs_oracle"
+            },
+            "after": {
+              "issue_id": "crit_010",
+              "issue_type": "missing_prereq",
+              "severity": "high",
+              "description": "Skill sql_limit may require prerequisite sql_order_by. LIMIT examples in v0 should pair with ORDER BY to avoid unstable result ordering.",
+              "target_object_ids": [
+                "sql_order_by",
+                "sql_limit"
+              ],
+              "proposed_action": "ask_oracle",
+              "auto_repairable": false,
+              "status": "closed",
+              "linked_question_id": "cq_missing_prereq_sql_order_by_sql_limit"
+            }
+          },
+          "verification": {
+            "applied": true,
+            "integrity_issues": []
+          },
+          "summary": "Applied oracle prerequisite update for cq_missing_prereq_sql_order_by_sql_limit.",
+          "before": {
+            "graph_changed": true,
+            "assets_changed": false,
+            "issue_status": "needs_oracle"
+          },
+          "after": {
+            "graph_changed": true,
+            "assets_changed": false,
+            "issue_status": "closed"
+          }
+        }
+      ]
+    },
+    {
+      "persona": "messy_sme",
+      "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+      "raw_answer": "Add a hard prerequisite: sql_order_by \u2192 sql_limit (order by is required before limit). This prevents showing LIMIT without a defined ordering (unstable results). Note: one could make it soft if you intentionally teach unordered LIMIT behavior, but for typical intro sequencing make it a hard prereq",
+      "follow_up_needed": false,
+      "follow_up_count": 0,
+      "follow_up_prompt": null,
+      "follow_up_answer": null,
+      "interpreted_proposal": {
+        "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+        "question_type": "missing_prereq",
+        "specific_enough": true,
+        "follow_up_needed": false,
+        "follow_up_reason": null,
+        "ambiguity_remaining": false,
+        "confidence": "high",
+        "notes": "Make ORDER BY a required prereq for LIMIT in v0 to avoid unstable results.",
+        "candidate_answer": {
+          "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+          "answer": "Add a hard prerequisite",
+          "updates": {
+            "action": "ensure",
+            "from_skill_id": "sql_order_by",
+            "to_skill_id": "sql_limit",
+            "relation_type": "hard_prereq",
+            "rationale": "Ensure LIMIT examples pair with ORDER BY to avoid unstable result ordering in v0."
+          },
+          "target_object_ids": [
+            "sql_order_by",
+            "sql_limit"
+          ]
+        }
+      },
+      "deterministic_validation": {
+        "accepted": true,
+        "oracle_confirmed_allowed": true,
+        "reason": "Interpreted proposal is in-scope, specific, and schema-valid for deterministic update.",
+        "verification": {
+          "applied": true,
+          "integrity_issues": []
+        },
+        "issue_status_after": "closed"
+      },
+      "oracle_confirmed_allowed": true,
+      "applied_update": true,
+      "applied_update_summary": "Applied oracle prerequisite update for cq_missing_prereq_sql_order_by_sql_limit.",
+      "confidence_effect": "Oracle-confirmed confidence support was added for edge_sql_order_by_to_sql_limit. This confirms the bounded edge update only; it does not add source support to sql_limit.",
+      "confidence_impact_short": "oracle_confirmed edge",
+      "answer_quality": "strong",
+      "reviewer_takeaway": "Good enough to confirm the bounded edge only.",
+      "reviewer_note": "Accepted because the answer named one explicit scoped change. Oracle-confirmed confidence support was added for edge_sql_order_by_to_sql_limit. This confirms the bounded edge update only; it does not add source support to sql_limit.",
+      "patch_log": [
+        {
+          "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+          "issue_id": "crit_010",
+          "action": "apply_prerequisite_update",
+          "rule_name": "oracle_confirm_prerequisite_relation",
+          "reason": "Add a hard prerequisite",
+          "target_object_ids": [
+            "sql_order_by",
+            "sql_limit"
+          ],
+          "changed_object_ids": [
+            "edge_sql_order_by_to_sql_limit"
+          ],
+          "issue_update": {
+            "before": {
+              "issue_id": "crit_010",
+              "issue_type": "missing_prereq",
+              "severity": "high",
+              "description": "Skill sql_limit may require prerequisite sql_order_by. LIMIT examples in v0 should pair with ORDER BY to avoid unstable result ordering.",
+              "target_object_ids": [
+                "sql_order_by",
+                "sql_limit"
+              ],
+              "proposed_action": "ask_oracle",
+              "auto_repairable": false,
+              "status": "needs_oracle"
+            },
+            "after": {
+              "issue_id": "crit_010",
+              "issue_type": "missing_prereq",
+              "severity": "high",
+              "description": "Skill sql_limit may require prerequisite sql_order_by. LIMIT examples in v0 should pair with ORDER BY to avoid unstable result ordering.",
+              "target_object_ids": [
+                "sql_order_by",
+                "sql_limit"
+              ],
+              "proposed_action": "ask_oracle",
+              "auto_repairable": false,
+              "status": "closed",
+              "linked_question_id": "cq_missing_prereq_sql_order_by_sql_limit"
+            }
+          },
+          "verification": {
+            "applied": true,
+            "integrity_issues": []
+          },
+          "summary": "Applied oracle prerequisite update for cq_missing_prereq_sql_order_by_sql_limit.",
+          "before": {
+            "graph_changed": true,
+            "assets_changed": false,
+            "issue_status": "needs_oracle"
+          },
+          "after": {
+            "graph_changed": true,
+            "assets_changed": false,
+            "issue_status": "closed"
+          }
+        }
+      ]
+    },
+    {
+      "persona": "uncertain_sme",
+      "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+      "raw_answer": "Yes \u2014 add a hard prerequisite: sql_order_by \u2192 sql_limit (order by is required before limit). This prevents unstable, non-deterministic results in v0 LIMIT examples. If you intentionally want to teach LIMIT as a raw sampler (accepting unstable order), that\u2019s a pedagogical choice and you might instead mark it soft; otherwise",
+      "follow_up_needed": false,
+      "follow_up_count": 0,
+      "follow_up_prompt": null,
+      "follow_up_answer": null,
+      "interpreted_proposal": {
+        "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+        "question_type": "missing_prereq",
+        "specific_enough": true,
+        "follow_up_needed": false,
+        "follow_up_reason": null,
+        "ambiguity_remaining": false,
+        "confidence": "high",
+        "notes": "Require ORDER BY before LIMIT in v0 to avoid nondeterministic results; soft alternative noted as pedagogical choice.",
+        "candidate_answer": {
+          "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+          "answer": "Add a hard prerequisite",
+          "updates": {
+            "prerequisite_relations": [
+              {
+                "from": "sql_order_by",
+                "to": "sql_limit",
+                "strength": "hard",
+                "rationale": "LIMIT examples in v0 should pair with ORDER BY to avoid unstable, non-deterministic results; therefore ORDER BY must be taught/required before LIMIT."
+              }
+            ]
+          },
+          "target_object_ids": [
+            "sql_order_by",
+            "sql_limit"
+          ]
+        }
+      },
+      "deterministic_validation": {
+        "accepted": false,
+        "oracle_confirmed_allowed": false,
+        "reason": "Question cq_missing_prereq_sql_order_by_sql_limit is missing prerequisite update fields: from_skill_id, rationale, relation_type, to_skill_id."
+      },
+      "oracle_confirmed_allowed": false,
+      "applied_update": false,
+      "applied_update_summary": "No patch applied.",
+      "confidence_effect": "No confidence change.",
+      "confidence_impact_short": "none",
+      "answer_quality": "mixed",
+      "reviewer_takeaway": "Did not justify a bounded confirmation.",
+      "reviewer_note": "Rejected because the answer stayed ambiguous or under-specified, so the deterministic updater did not allow oracle_confirmed support.",
+      "patch_log": []
+    }
+  ],
+  "strict_summary": {
+    "run_id": "run_demo_ablation_0002_strict",
+    "launchable": false,
+    "launch_blockers": [
+      "unsupported_high_confidence_additions"
+    ],
+    "reconciliation_mode": "strict_block",
+    "demoted_object_ids": []
+  },
+  "safe_summary": {
+    "run_id": "run_demo_ablation_0002_safe",
+    "launchable": true,
+    "launch_blockers": [],
+    "reconciliation_mode": "safe_demote",
+    "demoted_object_ids": [
+      "sql_limit"
+    ]
+  },
+  "reviewer": {
+    "overall_assessment": "The clarification question is high-value because it tests whether the system accepts only bounded confirmation.",
+    "top_strengths": [
+      "The deterministic validator remained authoritative.",
+      "The trace makes acceptance vs rejection visible per persona."
+    ],
+    "top_concerns": [
+      "Clarification can confirm a relation, but it still does not prove unsupported skill provenance."
+    ],
+    "more_sme_needed": false,
+    "pedagogical_review_needed": true
+  }
+}

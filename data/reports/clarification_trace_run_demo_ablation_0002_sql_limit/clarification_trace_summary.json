@@ -1,0 +1,65 @@
+{
+  "selected_question": {
+    "question_id": "cq_missing_prereq_sql_order_by_sql_limit",
+    "question_text": "Should skill 'order by', skill 'limit' have an explicit prerequisite relation in v0? If yes, confirm the direction and strength.",
+    "selection_reason": "It is the closest high-value clarification question tied to sql_limit and tests whether confirmation can justify a bounded edge update without pretending to prove sql_limit itself.",
+    "trust_reason": "A valid answer can justify an oracle-confirmed prerequisite edge into sql_limit, but it cannot fake source support for the sql_limit skill node.",
+    "final_conclusion": "Only answers that name one explicit order_by -> limit decision survive deterministic validation. That can confirm the edge, but it does not repair sql_limit provenance."
+  },
+  "personas": [
+    {
+      "persona": "clear_sme",
+      "follow_up_needed": false,
+      "accepted": true,
+      "oracle_confirmed_allowed": true,
+      "applied_update": true,
+      "confidence_impact_short": "oracle_confirmed edge"
+    },
+    {
+      "persona": "messy_sme",
+      "follow_up_needed": false,
+      "accepted": true,
+      "oracle_confirmed_allowed": true,
+      "applied_update": true,
+      "confidence_impact_short": "oracle_confirmed edge"
+    },
+    {
+      "persona": "uncertain_sme",
+      "follow_up_needed": false,
+      "accepted": false,
+      "oracle_confirmed_allowed": false,
+      "applied_update": false,
+      "confidence_impact_short": "none"
+    }
+  ],
+  "strict_summary": {
+    "run_id": "run_demo_ablation_0002_strict",
+    "launchable": false,
+    "launch_blockers": [
+      "unsupported_high_confidence_additions"
+    ],
+    "reconciliation_mode": "strict_block",
+    "demoted_object_ids": []
+  },
+  "safe_summary": {
+    "run_id": "run_demo_ablation_0002_safe",
+    "launchable": true,
+    "launch_blockers": [],
+    "reconciliation_mode": "safe_demote",
+    "demoted_object_ids": [
+      "sql_limit"
+    ]
+  },
+  "reviewer": {
+    "overall_assessment": "The clarification question is high-value because it tests whether the system accepts only bounded confirmation.",
+    "top_strengths": [
+      "The deterministic validator remained authoritative.",
+      "The trace makes acceptance vs rejection visible per persona."
+    ],
+    "top_concerns": [
+      "Clarification can confirm a relation, but it still does not prove unsupported skill provenance."
+    ],
+    "more_sme_needed": false,
+    "pedagogical_review_needed": true
+  }
+}
